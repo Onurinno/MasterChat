@@ -55,6 +55,14 @@ const tabInner = (x, y) =>
   insideRounded(x, y, TAB_BORDER, TAB_BORDER, SIZE - TAB_BORDER, SIZE - TAB_BORDER, TAB_RADIUS - TAB_BORDER);
 const tabBorder = (x, y) => tabFill(x, y) && !tabInner(x, y);
 
+// Kapsül: yarıçapı 16 olan, yani tam daire. Oyunda ortadan ikiye bölünüp araya uzayan bir parça
+// konunca uçları tam yarım daire olan "hap" şekli çıkıyor. "Kutu" stilinden daha yumuşak görünüyor.
+const CAPSULE_RADIUS = SIZE / 2;
+const capsuleFill = (x, y) => insideRounded(x, y, 0, 0, SIZE, SIZE, CAPSULE_RADIUS);
+const capsuleInner = (x, y) =>
+  insideRounded(x, y, TAB_BORDER, TAB_BORDER, SIZE - TAB_BORDER, SIZE - TAB_BORDER, CAPSULE_RADIUS - TAB_BORDER);
+const capsuleBorder = (x, y) => capsuleFill(x, y) && !capsuleInner(x, y);
+
 // Chat menüsü ikonu: içinde üç nokta boşluğu olan konuşma balonu. Noktalar delik olarak
 // bırakıldı ki ikon arka planı olmadan, tek renk haliyle de "chat" diye okunsun.
 const bubbleBody = (x, y) => insideRounded(x, y, 3, 5, 29, 23, 7);
@@ -67,6 +75,14 @@ const iconChat = (x, y) => (bubbleBody(x, y) || bubbleTail(x, y)) && !bubbleDots
 // ince ama net görünüyor.
 const iconPlus = (x, y) =>
   insideRounded(x, y, 7, 14, 25, 18, 2) || insideRounded(x, y, 14, 7, 18, 25, 2);
+
+// Arkadaş ikonu (sosyal buton): önde bir, arkada sağda bir kişi silueti. Öndeki kişinin
+// biraz genişletilmiş hali arkadakinden çıkarılıyor; iki kişi arasında ince bir boşluk kalıyor
+// ve ikon tek renkte de iki ayrı kişi olarak okunuyor.
+const frontPerson = (x, y, grow) =>
+  insideCircle(x, y, 12, 11, 5.5 + grow) || insideRounded(x, y, 3 - grow, 19 - grow, 21 + grow, 30 + grow, 7 + grow);
+const backPerson = (x, y) => insideCircle(x, y, 22, 9, 4.5) || insideRounded(x, y, 16, 16, 29, 26, 6);
+const iconFriends = (x, y) => frontPerson(x, y, 0) || (backPerson(x, y) && !frontPerson(x, y, 2));
 
 function writeTGA(file, shape) {
   const header = Buffer.alloc(18);
@@ -106,3 +122,6 @@ writeTGA("TabFill.tga", tabFill);
 writeTGA("TabBorder.tga", tabBorder);
 writeTGA("IconChat.tga", iconChat);
 writeTGA("IconPlus.tga", iconPlus);
+writeTGA("CapsuleFill.tga", capsuleFill);
+writeTGA("CapsuleBorder.tga", capsuleBorder);
+writeTGA("IconFriends.tga", iconFriends);

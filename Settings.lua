@@ -3,9 +3,10 @@ local L = ns.L
 
 -- Intent: Ayar paneli oyunun kendi Ayarlar > AddOns ekranına ekleniyor (ayrı bir pencere
 -- çizmiyoruz). Böylece görünüm, arama ve en alttaki "Defaults" düğmesi bedavaya geliyor.
--- RegisterProxySetting ile her ayarın değeri doğrudan SadeChatDB'den okunup yazılıyor; ayrı
--- bir kopya tutulmadığı için /sadechat reset ile panel hep aynı veriyi gösterir.
--- Kullanılan API çağrıları, 12.0.7 ile güncel olan kurulu eklentilerdeki kullanımla doğrulandı.
+-- RegisterProxySetting ile her ayarın değeri doğrudan ClearChatDB'den okunup yazılıyor; ayrı
+-- bir kopya tutulmadığı için /clearchat reset ile panel hep aynı veriyi gösterir.
+-- Renk kutuları Blizzard'ın kendi ayar şablonu (Settings.CreateColorSwatch); değeri "ffRRGGBB"
+-- yazısı olarak okuyup yazıyor. Kullanılan çağrılar oyunun güncel arayüz kaynağında doğrulandı.
 
 local category
 
@@ -16,7 +17,7 @@ end
 local function RegisterSetting(key, varType, label)
 	return Settings.RegisterProxySetting(
 		category,
-		"SADECHAT_" .. key:upper(),
+		"CLEARCHAT_" .. key:upper(),
 		varType,
 		label,
 		ns.defaults[key],
@@ -34,11 +35,14 @@ local function AddCheckbox(key, label, tooltip)
 	return Settings.CreateCheckbox(category, setting, tooltip)
 end
 
+-- Intent: Settings.CreateSlider diğer fonksiyonlardan farklı olarak iki değer döndürüyor
+-- (ayar, kutu). Bağımlılık için kutu gerektiği için ikincisini alıyoruz.
 local function AddSlider(key, label, tooltip, minValue, maxValue, step, formatter)
 	local setting = RegisterSetting(key, Settings.VarType.Number, label)
 	local options = Settings.CreateSliderOptions(minValue, maxValue, step)
 	options:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, formatter)
-	return Settings.CreateSlider(category, setting, options, tooltip)
+	local _, initializer = Settings.CreateSlider(category, setting, options, tooltip)
+	return initializer
 end
 
 local function AddDropdown(key, label, tooltip, getOptions)
@@ -46,14 +50,26 @@ local function AddDropdown(key, label, tooltip, getOptions)
 	return Settings.CreateDropdown(category, setting, getOptions, tooltip)
 end
 
+local function AddColor(key, label, tooltip)
+	local setting = RegisterSetting(key, Settings.VarType.String, label)
+	return Settings.CreateColorSwatch(category, setting, tooltip)
+end
+
 -- Intent: Bir ayar başka bir ayara bağlıysa (örneğin saat biçimi, saat açık değilse anlamsız)
--- gri ve kilitli görünsün. Eski istemcilerde bu fonksiyon yoksa sessizce atlıyoruz.
-local function DependsOn(initializer, parentInitializer, key)
-	if initializer and initializer.SetParentInitializer then
-		initializer:SetParentInitializer(parentInitializer, function()
-			return ns.db[key]
-		end)
+-- gri ve kilitli görünsün. Koşul ya tek bir ayarın adı ya da birden çok ayara bakan bir
+-- fonksiyon olabiliyor (renkler hem "modern sekmeler" hem "renkli sekmeler" açıkken anlamlı).
+-- Eski istemcilerde bu fonksiyon yoksa sessizce atlıyoruz.
+local function DependsOn(initializer, parentInitializer, condition)
+	if not (initializer and initializer.SetParentInitializer) then
+		return
 	end
+	local predicate = condition
+	if type(condition) == "string" then
+		predicate = function()
+			return ns.db[condition]
+		end
+	end
+	initializer:SetParentInitializer(parentInitializer, predicate)
 end
 
 local function FormatPercent(value)
@@ -72,6 +88,18 @@ local function GetTimestampOptions()
 	return container:GetData()
 end
 
+local function GetTabStyleOptions()
+	local container = Settings.CreateControlTextContainer()
+	for _, styleKey in ipairs(ns.TAB_STYLE_ORDER) do
+		container:Add(styleKey, L["TAB_STYLE_" .. styleKey:upper()])
+	end
+	return container:GetData()
+end
+
+local function IsColoringUsed()
+	return ns.db.modernTabs and ns.db.coloredTabs
+end
+
 function ns:CreateSettings()
 	category = Settings.RegisterVerticalLayoutCategory(addonName)
 
@@ -79,13 +107,31 @@ function ns:CreateSettings()
 	-- paneli açan kişi ilk bakışta görsün.
 	AddHeader(L.SECTION_TABS)
 	AddCheckbox("hideCombatLog", L.HIDE_COMBAT_LOG, L.HIDE_COMBAT_LOG_TIP)
-	AddCheckbox("coloredTabs", L.COLORED_TABS, L.COLORED_TABS_TIP)
+	local modern = AddCheckbox("modernTabs", L.MODERN_TABS, L.MODERN_TABS_TIP)
+	DependsOn(AddDropdown("tabStyle", L.TAB_STYLE, L.TAB_STYLE_TIP, GetTabStyleOptions), modern, "modernTabs")
+	local colored = AddCheckbox("coloredTabs", L.COLORED_TABS, L.COLORED_TABS_TIP)
+	DependsOn(colored, modern, "modernTabs")
+	DependsOn(AddSlider("tabOpacity", L.TAB_OPACITY, L.TAB_OPACITY_TIP, 0.1, 1, 0.05, FormatPercent), modern, "modernTabs")
 	AddCheckbox("fitTabs", L.FIT_TABS, L.FIT_TABS_TIP)
 	AddCheckbox("alwaysShowTabs", L.ALWAYS_SHOW_TABS, L.ALWAYS_SHOW_TABS_TIP)
 	AddCheckbox("newWindowButton", L.NEW_WINDOW_BUTTON, L.NEW_WINDOW_BUTTON_TIP)
 
+	-- Intent: Renkler kendi bölümünde; her biri bir sohbet türüne ait. Tek bir sekmeye özel renk
+	-- + butonunun sağ tık menüsünden veriliyor, bu bölümün açıklamasında da yazıyor.
+	AddHeader(L.SECTION_TAB_COLORS)
+	DependsOn(AddColor("colorGeneral", L.COLOR_GENERAL, L.COLOR_TIP), colored, IsColoringUsed)
+	DependsOn(AddColor("colorCombat", L.COLOR_COMBAT, L.COLOR_TIP), colored, IsColoringUsed)
+	DependsOn(AddColor("colorGuild", L.COLOR_GUILD, L.COLOR_TIP), colored, IsColoringUsed)
+	DependsOn(AddColor("colorWhisper", L.COLOR_WHISPER, L.COLOR_TIP), colored, IsColoringUsed)
+	DependsOn(AddColor("colorTrade", L.COLOR_TRADE, L.COLOR_TIP), colored, IsColoringUsed)
+	DependsOn(AddColor("colorGroup", L.COLOR_GROUP, L.COLOR_TIP), colored, IsColoringUsed)
+	DependsOn(AddColor("colorLoot", L.COLOR_LOOT, L.COLOR_TIP), colored, IsColoringUsed)
+	DependsOn(AddColor("colorOther", L.COLOR_OTHER, L.COLOR_OTHER_TIP), colored, IsColoringUsed)
+	DependsOn(AddColor("colorNeutral", L.COLOR_NEUTRAL, L.COLOR_NEUTRAL_TIP), modern, "modernTabs")
+
 	AddHeader(L.SECTION_WINDOW)
-	AddCheckbox("hideBackground", L.HIDE_BACKGROUND, L.HIDE_BACKGROUND_TIP)
+	local background = AddCheckbox("modernBackground", L.MODERN_BACKGROUND, L.MODERN_BACKGROUND_TIP)
+	DependsOn(AddSlider("backgroundOpacity", L.BACKGROUND_OPACITY, L.BACKGROUND_OPACITY_TIP, 0, 1, 0.05, FormatPercent), background, "modernBackground")
 	AddCheckbox("styleEditBox", L.STYLE_EDITBOX, L.STYLE_EDITBOX_TIP)
 
 	AddHeader(L.SECTION_BUTTONS)

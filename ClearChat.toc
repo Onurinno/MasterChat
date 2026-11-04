@@ -1,13 +1,13 @@
 ## Interface: 120105, 120107
-## Title: SadeChat
-## Notes: A clean, colorful skin for the default chat window. Every change can be toggled in the settings panel.
+## Title: ClearChat
+## Notes: A clean, see-through skin for the default chat window. Every change can be toggled in the settings panel.
 ## Author: Onurinno
 ## Version: @project-version@
 ## Category: Chat
 ## IconTexture: Interface\ChatFrame\UI-ChatIcon-Chat-Up
-## SavedVariables: SadeChatDB
+## SavedVariables: ClearChatDB
 ## X-License: MIT
-## X-Website: https://github.com/Onurinno/SadeChat
+## X-Website: https://github.com/Onurinno/ClearChat
 
 Locales.lua
 Core.lua

@@ -1,4 +1,4 @@
-package-as: SadeChat
+package-as: ClearChat
 
 # Intent: Oyuncuya giden zip'te sadece eklentinin çalışması için gereken dosyalar olsun.
 ignore:

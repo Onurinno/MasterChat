@@ -8,7 +8,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 ADDONS="${WOW_ADDONS:-/c/Program Files (x86)/World of Warcraft/_retail_/Interface/AddOns}"
-TARGET="$ADDONS/SadeChat"
+TARGET="$ADDONS/ClearChat"
 
 if [ ! -d "$ADDONS" ]; then
 	echo "AddOns folder not found: $ADDONS" >&2
@@ -22,5 +22,5 @@ cp "$ROOT"/Media/*.tga "$TARGET/Media/"
 # Intent: TOC'taki @project-version@ yer tutucusunu yayın akışı (packager) doldurur. Elle
 # kurulumda oyunda olduğu gibi görünmesin diye burada git'ten okunan sürümle değiştiriyoruz.
 VERSION="$(git -C "$ROOT" describe --tags --always --dirty 2>/dev/null || echo dev)"
-sed "s/@project-version@/$VERSION/" "$ROOT/SadeChat.toc" > "$TARGET/SadeChat.toc"
+sed "s/@project-version@/$VERSION/" "$ROOT/ClearChat.toc" > "$TARGET/ClearChat.toc"
 echo "Installed to $TARGET"

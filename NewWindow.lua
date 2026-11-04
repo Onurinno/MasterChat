@@ -19,8 +19,6 @@ ns:RegisterModule(NewWindow)
 -- ve tıklanınca oyunun kendi "/click" komutunu çalıştırıyor. Bu komut, Genel sekmesine sağ
 -- tıklanmış gibi davranıp Blizzard'ın sekme menüsünü açıyor. Menüdeki "Create New Window" ile
 -- açılan pencere tamamen Blizzard koduyla, temiz şekilde kuruluyor. Bedeli bir ek tık.
-local FILL_TEXTURE = ns.MEDIA_PATH .. "TabFill"
-local BORDER_TEXTURE = ns.MEDIA_PATH .. "TabBorder"
 local PLUS_TEXTURE = ns.MEDIA_PATH .. "IconPlus"
 local OPEN_TAB_MENU_MACRO = "/click ChatFrame1Tab RightButton"
 
@@ -34,13 +32,12 @@ local GAP_AFTER_TAB = 3
 local PILL_CENTER_FROM_TAB_BOTTOM = 11
 local POLL_INTERVAL = 0.2
 
-local COLORS = {
-	fill = { 0.12, 0.13, 0.16, 0.8 },
-	borderIdle = { 0.62, 0.64, 0.70, 0.45 },
-	borderHover = { 0.85, 0.87, 0.92, 0.9 },
-	iconIdle = { 1, 1, 1, 0.6 },
-	iconHover = { 1, 1, 1, 1 },
-}
+-- Intent: + butonu sekmelerle aynı "cam" görünümde: koyu yarı saydam dolgu, kenarı sekmelerin
+-- renksiz rengiyle çiziliyor. Saydamlık ayarı sekmelerle birlikte butonu da etkiliyor.
+local FILL_COLOR = { 0.08, 0.09, 0.11 }
+local FILL_ALPHA = { idle = 0.8, hover = 0.95 }
+local BORDER_ALPHA = { idle = 0.5, hover = 0.9 }
+local ICON_ALPHA = { idle = 0.6, hover = 1 }
 
 local button
 local hovering = false
@@ -48,27 +45,107 @@ local pendingApply = false
 local lastX, lastY
 local driver = CreateFrame("Frame")
 
-local function SetColor(target, color)
-	if target.SetVertexColor then
-		target:SetVertexColor(color[1], color[2], color[3], color[4])
-	else
-		ns.SetPiecesColor(target, color[1], color[2], color[3], color[4])
+-- Intent: Modern sekmeler kapalıysa (Blizzard sekmeleri) + butonu en sade haliyle, yuvarlak köşeli
+-- kutu olarak kalıyor; açıksa seçilen sekme stilini izliyor.
+local function GetButtonStyle()
+	if not ns.db.modernTabs then
+		return ns.TAB_STYLES.box, 1
 	end
+	return ns.GetTabStyle(), ns.db.tabOpacity
 end
 
 -- Intent: Hover efekti butonun kendi saydamlığıyla değil, dokularının rengiyle yapılıyor.
 -- Güvenli düğmeler savaş sırasında eklenti kodundan değiştirilemiyor; dokular ise
--- değiştirilebiliyor. Böylece efekt savaşta da hatasız çalışıyor.
+-- değiştirilebiliyor. Böylece efekt ve stil değişimi savaşta da hatasız çalışıyor.
 local function UpdateVisual()
-	SetColor(button.border, hovering and COLORS.borderHover or COLORS.borderIdle)
-	SetColor(button.icon, hovering and COLORS.iconHover or COLORS.iconIdle)
+	if not button then
+		return
+	end
+	local style, opacity = GetButtonStyle()
+	if button.styleFile ~= style.fill then
+		ns.SetPiecesTexture(button.fill, style.fill)
+		ns.SetPiecesTexture(button.border, style.border)
+		button.styleFile = style.fill
+	end
+
+	-- "Alt çizgi" stilinde sekmelerin kutusu olmadığı için + da sadece simge olarak duruyor.
+	local showShape = not style.underline
+	ns.SetPiecesShown(button.fill, showShape)
+	ns.SetPiecesShown(button.border, showShape)
+
+	local state = hovering and "hover" or "idle"
+	local neutral = ns.GetColor("colorNeutral")
+	ns.SetPiecesColor(button.fill, FILL_COLOR[1], FILL_COLOR[2], FILL_COLOR[3], FILL_ALPHA[state] * opacity)
+	ns.SetPiecesColor(button.border, neutral[1], neutral[2], neutral[3], BORDER_ALPHA[state] * opacity)
+	button.icon:SetVertexColor(1, 1, 1, ICON_ALPHA[state])
 end
 
--- Intent: Sağ tık menüsü SadeChat'in en çok kullanılan ayarlarını tek tıkla açıp kapatıyor.
+-- Hızlı menü: sekme rengi
+-- Intent: Her pencerenin sekmesine ayrı renk verilebiliyor. Blizzard'ın kendi renk seçicisi
+-- açılıyor; renk değiştikçe sekme anında boyanıyor, "Cancel" eski rengi geri koyuyor.
+-- Renkli sekmeler kapalıyken renk seçmek, renkleri görmek istendiği anlamına geldiği için o ayarı
+-- da açıyoruz.
+local function GetWindowName(windowID)
+	local name = GetChatWindowInfo(windowID)
+	if (issecretvalue and issecretvalue(name)) or type(name) ~= "string" or name == "" then
+		return nil
+	end
+	return name
+end
+
+local function AddWindowColorSwatch(submenu, frame, name)
+	local windowID = frame:GetID()
+	local color = ns.GetTabColor(frame)
+	local previous = ns.db.windowColors[windowID]
+	local info = { r = color[1], g = color[2], b = color[3] }
+	info.swatchFunc = function()
+		local r, g, b = ColorPickerFrame:GetColorRGB()
+		ns.db.coloredTabs = true
+		ns.SetWindowColor(windowID, ns.ToHexColor(r, g, b))
+	end
+	info.cancelFunc = function()
+		ns.SetWindowColor(windowID, previous)
+	end
+	submenu:CreateColorSwatch(name, function()
+		ColorPickerFrame:SetupColorPickerAndShow(info)
+	end, info)
+end
+
+local function AddTabColorMenu(rootDescription)
+	local submenu = rootDescription:CreateButton(L.TAB_COLORS_MENU)
+	-- Blizzard'ın "açık pencere" tanımıyla aynı: ekranda görünen ya da sekme şeridine bağlı olan.
+	for windowID = 1, Constants.ChatFrameConstants.MaxChatWindows do
+		local frame = _G["ChatFrame" .. windowID]
+		local name = GetWindowName(windowID)
+		if frame and name and (frame:IsShown() or frame.isDocked) then
+			AddWindowColorSwatch(submenu, frame, name)
+		end
+	end
+	submenu:CreateDivider()
+	submenu:CreateButton(L.TAB_COLORS_RESET, function()
+		ns.db.windowColors = {}
+		ns:ApplyAll()
+	end)
+end
+
+local function AddTabStyleMenu(rootDescription)
+	local submenu = rootDescription:CreateButton(L.TAB_STYLE)
+	local function IsSelected(styleKey)
+		return ns.db.tabStyle == styleKey
+	end
+	local function SetSelected(styleKey)
+		ns:Set("tabStyle", styleKey)
+	end
+	for _, styleKey in ipairs(ns.TAB_STYLE_ORDER) do
+		submenu:CreateRadio(L["TAB_STYLE_" .. styleKey:upper()], IsSelected, SetSelected, styleKey)
+	end
+end
+
+-- Intent: Sağ tık menüsü ClearChat'in en çok kullanılan ayarlarını tek tıkla açıp kapatıyor.
 -- Combat Log gizleme ayarı panelin içinde gözden kaçtığı için en üstte duruyor.
 local function OpenQuickMenu(owner)
 	MenuUtil.CreateContextMenu(owner, function(_, rootDescription)
-		rootDescription:CreateTitle("SadeChat")
+		rootDescription:CreateTitle("ClearChat")
 		local function AddToggle(label, key)
 			rootDescription:CreateCheckbox(label, function()
 				return ns.db[key]
@@ -78,8 +155,14 @@ local function OpenQuickMenu(owner)
 		end
 		AddToggle(L.HIDE_COMBAT_LOG, "hideCombatLog")
 		AddToggle(L.SHOW_TIMESTAMPS, "showTimestamps")
+		AddToggle(L.COLORED_TABS, "coloredTabs")
 		AddToggle(L.FIT_TABS, "fitTabs")
 		AddToggle(L.STYLE_EDITBOX, "styleEditBox")
+		if ns.db.modernTabs then
+			rootDescription:CreateDivider()
+			AddTabStyleMenu(rootDescription)
+			AddTabColorMenu(rootDescription)
+		end
 		rootDescription:CreateDivider()
 		rootDescription:CreateButton(L.OPEN_SETTINGS, function()
 			ns.OpenSettings()
@@ -114,7 +197,7 @@ local function OnPostClick(self, mouseButton)
 end
 
 local function CreateButton()
-	button = CreateFrame("Button", "SadeChatNewWindowButton", UIParent, "SecureActionButtonTemplate")
+	button = CreateFrame("Button", "ClearChatNewWindowButton", UIParent, "SecureActionButtonTemplate")
 	button:SetSize(BUTTON_SIZE, BUTTON_SIZE)
 	button:SetFrameStrata("MEDIUM")
 	-- Intent: Oyunun "tuşa basınca çalıştır" ayarı açıksa güvenli düğmeler fare bırakılınca değil
@@ -126,12 +209,14 @@ local function CreateButton()
 	button:SetAttribute("*type1", "macro")
 	button:SetAttribute("*macrotext1", OPEN_TAB_MENU_MACRO)
 
-	button.fill = ns.CreatePill(button, FILL_TEXTURE, "BACKGROUND", 1)
-	button.border = ns.CreatePill(button, BORDER_TEXTURE, "BACKGROUND", 2)
-	-- Hap yüksekliği genişliğe eşit olunca orta parça sıfır genişlikte kalıyor ve şekil daire oluyor.
+	local style = GetButtonStyle()
+	button.fill = ns.CreatePill(button, style.fill, "BACKGROUND", 1)
+	button.border = ns.CreatePill(button, style.border, "BACKGROUND", 2)
+	button.styleFile = style.fill
+	-- Hap yüksekliği genişliğe eşit olunca orta parça sıfır genişlikte kalıyor; kapsül stilinde
+	-- şekil tam daire, kutu stilinde yuvarlak köşeli kare oluyor.
 	ns.LayoutPill(button.fill, button, BUTTON_SIZE, 0, 0, 0)
 	ns.LayoutPill(button.border, button, BUTTON_SIZE, 0, 0, 0)
-	SetColor(button.fill, COLORS.fill)
 
 	button.icon = button:CreateTexture(nil, "ARTWORK")
 	button.icon:SetTexture(PLUS_TEXTURE)
@@ -228,6 +313,8 @@ function NewWindow:Init()
 end
 
 function NewWindow:Apply()
+	-- Görünüm (doku ve renkler) savaşta da değişebiliyor; sadece göster/gizle ve konum bekliyor.
+	UpdateVisual()
 	if InCombatLockdown() then
 		pendingApply = true
 		return

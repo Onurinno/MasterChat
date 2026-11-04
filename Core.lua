@@ -1,27 +1,47 @@
 local addonName, ns = ...
 local L = ns.L
 
--- Intent: Mimari karar. SadeChat chat'i sıfırdan çizmez, Blizzard'ın kendi chat pencerelerini
+-- Intent: Mimari karar. ClearChat chat'i sıfırdan çizmez, Blizzard'ın kendi chat pencerelerini
 -- yeniden giydirir. Alternatif (Chattynator gibi tamamen yeni bir pencere) linkler, kanallar,
 -- fısıltı sekmeleri, Edit Mode ve Midnight'taki gizli mesaj kuralları gibi her şeyi yeniden
 -- yazmayı gerektirirdi. Giydirme yaklaşımında oyunun tüm chat özellikleri olduğu gibi çalışır.
 
 -- Intent: Ayarların tek kaynağı. Yeni bir ayar eklerken önce varsayılanını buraya yaz; InitDB
 -- eksik anahtarları buradan doldurduğu için eski sürümü kullananların kayıtları bozulmaz.
+-- Renkler Blizzard'ın renk seçicisinin kullandığı "ffRRGGBB" yazısı olarak saklanıyor; ayar
+-- panelindeki renk kutusu bu biçimi doğrudan okuyup yazıyor.
 ns.defaults = {
+	-- Sekmeler
+	hideCombatLog = false,
+	modernTabs = true,
+	tabStyle = "capsule",
 	coloredTabs = true,
+	tabOpacity = 0.6,
 	fitTabs = true,
 	alwaysShowTabs = true,
-	hideCombatLog = false,
 	newWindowButton = true,
-	hideBackground = true,
+	-- Sekme renkleri
+	colorGeneral = "ff388fff",
+	colorCombat = "ffff8c29",
+	colorGuild = "ff40cc52",
+	colorWhisper = "ffb86bff",
+	colorTrade = "ffffcc2e",
+	colorGroup = "ff33ccd9",
+	colorLoot = "fff2668c",
+	colorOther = "ff4dd9a6",
+	colorNeutral = "ff9aa3b5",
+	-- Pencere
+	modernBackground = true,
+	backgroundOpacity = 0,
 	styleEditBox = true,
+	-- Butonlar
 	hideSocialButton = true,
 	compactButtons = true,
 	minimalIcons = true,
 	buttonIdleAlpha = 0.25,
 	buttonOffsetX = 0,
 	buttonOffsetY = 0,
+	-- Zaman damgası
 	showTimestamps = false,
 	timestampFormat = "hms_styled",
 }
@@ -30,6 +50,77 @@ ns.modules = {}
 
 ns.MEDIA_PATH = "Interface\\AddOns\\" .. addonName .. "\\Media\\"
 
+-- Intent: Sekme stilleri ve kullandıkları dokular tek yerde. Sekmeler (Tabs.lua) ve + butonu
+-- (NewWindow.lua) aynı tabloyu okuyor; böylece stil değişince ikisi hep birlikte değişiyor.
+-- "underline" stilinde kutu yok, seçili sekmenin altında ince bir renk çizgisi var; çizgi de
+-- kapsül dokusuyla çiziliyor ki uçları yuvarlak olsun.
+ns.TAB_STYLES = {
+	capsule = { fill = ns.MEDIA_PATH .. "CapsuleFill", border = ns.MEDIA_PATH .. "CapsuleBorder" },
+	box = { fill = ns.MEDIA_PATH .. "TabFill", border = ns.MEDIA_PATH .. "TabBorder" },
+	underline = { fill = ns.MEDIA_PATH .. "CapsuleFill", border = ns.MEDIA_PATH .. "CapsuleBorder", underline = true },
+}
+ns.TAB_STYLE_ORDER = { "capsule", "underline", "box" }
+
+function ns.GetTabStyle()
+	return ns.TAB_STYLES[ns.db.tabStyle] or ns.TAB_STYLES.capsule
+end
+
+-- Renkler
+-- Intent: Ayarlardan gelen renk yazısı ("ffRRGGBB") her sekme çiziminde yeniden çözülmesin
+-- diye önbellekte tutuluyor; yazı değişince önbellek kendiliğinden yenileniyor. Bozuk bir
+-- kayıt (elle düzenlenmiş dosya) eklentiyi çökertmesin, varsayılan renge düşsün.
+function ns.ParseHexColor(hex)
+	if type(hex) ~= "string" or not hex:match("^%x%x%x%x%x%x%x%x$") then
+		return nil
+	end
+	return {
+		tonumber(hex:sub(3, 4), 16) / 255,
+		tonumber(hex:sub(5, 6), 16) / 255,
+		tonumber(hex:sub(7, 8), 16) / 255,
+	}
+end
+
+function ns.ToHexColor(r, g, b)
+	local function Byte(value)
+		return math.max(0, math.min(255, math.floor(value * 255 + 0.5)))
+	end
+	return ("ff%02x%02x%02x"):format(Byte(r), Byte(g), Byte(b))
+end
+
+local colorCache = {}
+
+local function GetCachedColor(cacheKey, hex, fallbackHex)
+	local cached = colorCache[cacheKey]
+	if cached and cached.hex == hex then
+		return cached
+	end
+	local color = ns.ParseHexColor(hex) or ns.ParseHexColor(fallbackHex) or { 1, 1, 1 }
+	color.hex = hex
+	colorCache[cacheKey] = color
+	return color
+end
+
+function ns.GetColor(key)
+	return GetCachedColor(key, ns.db[key], ns.defaults[key])
+end
+
+-- Intent: Kullanıcı tek bir sekmeye kendi rengini verebiliyor (+ butonunun sağ tık menüsü).
+-- Kalıcı pencereler 1-10 arası numaralarıyla saklanıyor; geçici fısıltı pencerelerinin numarası
+-- her açılışta değiştiği için onlara pencere rengi verilmiyor.
+function ns.GetWindowColor(windowID)
+	local hex = ns.db.windowColors[windowID]
+	if not hex then
+		return nil
+	end
+	return GetCachedColor("window" .. windowID, hex, nil)
+end
+
+function ns.SetWindowColor(windowID, hex)
+	ns.db.windowColors[windowID] = hex
+	ns:ApplyAll()
+end
+
+-- Hap şekli
 -- Intent: Sekmeler, yazı kutusu ve + butonu aynı yuvarlak "hap" şeklini kullanıyor. Şekil üç
 -- parçadan oluşuyor (sol köşe, uzayan orta, sağ köşe). Tek parça doku genişliğe gerilseydi
 -- yuvarlak köşeler basılıp bozulurdu. Ortak yardımcı, her modülün aynı kesim oranlarını
@@ -75,14 +166,74 @@ function ns.SetPiecesColor(pieces, r, g, b, a)
 	end
 end
 
--- Intent: Çakışan bir eklenti varsa (aynı butonları ve pencereleri o da taşıyor) SadeChat hiçbir
+function ns.SetPiecesTexture(pieces, file)
+	for _, piece in ipairs(pieces) do
+		piece:SetTexture(file)
+	end
+end
+
+-- Yuvarlak köşeli kutu
+-- Intent: Chat arka planı her yöne uzayabilen bir kutu; bunun için dokuyu dokuz parçaya
+-- bölüyoruz: dört köşe sabit boyutta kalıyor, kenarlar ve orta uzuyor. Blizzard'ın tek dokulu
+-- "nine-slice" yöntemi de var ama köşenin ekranda kaç piksel çizileceğini oyunda denemeden
+-- bilemiyoruz; dokuz parçada köşe boyutunu biz veriyoruz.
+local BOX_TEXCOORDS = {
+	{ 0, 0.5, 0, 0.5 }, -- sol üst köşe
+	{ 0.48, 0.52, 0, 0.5 }, -- üst kenar
+	{ 0.5, 1, 0, 0.5 }, -- sağ üst köşe
+	{ 0, 0.5, 0.48, 0.52 }, -- sol kenar
+	{ 0.48, 0.52, 0.48, 0.52 }, -- orta
+	{ 0.5, 1, 0.48, 0.52 }, -- sağ kenar
+	{ 0, 0.5, 0.5, 1 }, -- sol alt köşe
+	{ 0.48, 0.52, 0.5, 1 }, -- alt kenar
+	{ 0.5, 1, 0.5, 1 }, -- sağ alt köşe
+}
+
+function ns.CreateBox(parent, file, layer, subLevel)
+	local pieces = {}
+	for index, coords in ipairs(BOX_TEXCOORDS) do
+		local texture = parent:CreateTexture(nil, layer, nil, subLevel)
+		texture:SetTexture(file)
+		texture:SetTexCoord(coords[1], coords[2], coords[3], coords[4])
+		pieces[index] = texture
+	end
+	return pieces
+end
+
+function ns.LayoutBox(pieces, target, corner)
+	local topLeft, top, topRight, left, center, right, bottomLeft, bottom, bottomRight = unpack(pieces)
+	for _, piece in ipairs(pieces) do
+		piece:ClearAllPoints()
+	end
+	topLeft:SetSize(corner, corner)
+	topLeft:SetPoint("TOPLEFT", target, "TOPLEFT")
+	topRight:SetSize(corner, corner)
+	topRight:SetPoint("TOPRIGHT", target, "TOPRIGHT")
+	bottomLeft:SetSize(corner, corner)
+	bottomLeft:SetPoint("BOTTOMLEFT", target, "BOTTOMLEFT")
+	bottomRight:SetSize(corner, corner)
+	bottomRight:SetPoint("BOTTOMRIGHT", target, "BOTTOMRIGHT")
+	top:SetPoint("TOPLEFT", topLeft, "TOPRIGHT")
+	top:SetPoint("BOTTOMRIGHT", topRight, "BOTTOMLEFT")
+	bottom:SetPoint("TOPLEFT", bottomLeft, "TOPRIGHT")
+	bottom:SetPoint("BOTTOMRIGHT", bottomRight, "BOTTOMLEFT")
+	left:SetPoint("TOPLEFT", topLeft, "BOTTOMLEFT")
+	left:SetPoint("BOTTOMRIGHT", bottomLeft, "TOPRIGHT")
+	right:SetPoint("TOPLEFT", topRight, "BOTTOMLEFT")
+	right:SetPoint("BOTTOMRIGHT", bottomRight, "TOPRIGHT")
+	center:SetPoint("TOPLEFT", topLeft, "BOTTOMRIGHT")
+	center:SetPoint("BOTTOMRIGHT", bottomRight, "TOPLEFT")
+end
+
+-- Intent: Çakışan bir eklenti varsa (aynı butonları ve pencereleri o da taşıyor) ClearChat hiçbir
 -- şeye dokunmaz. İki eklentinin aynı çerçeveyi sırayla çekiştirmesi, sebebi zor bulunan görsel
--- hatalar üretir; açıkça uyarmak daha dürüst.
+-- hatalar üretir; açıkça uyarmak daha dürüst. "SadeChat" bu eklentinin eski adı: eski klasör
+-- AddOns'ta unutulursa ikisi aynı anda çalışmasın.
 ns.active = false
-local CONFLICTING_ADDONS = { "Chattynator" }
+local CONFLICTING_ADDONS = { "Chattynator", "SadeChat" }
 
 function ns.Print(message)
-	DEFAULT_CHAT_FRAME:AddMessage("|cff4da6ffSadeChat|r: " .. message)
+	DEFAULT_CHAT_FRAME:AddMessage("|cff4da6ffClearChat|r: " .. message)
 end
 
 function ns:RegisterModule(module)
@@ -126,19 +277,24 @@ function ns:ResetToDefaults()
 	for key, value in pairs(self.defaults) do
 		self.db[key] = value
 	end
+	self.db.windowColors = {}
 	self:ApplyAll()
 end
 
 local function InitDB()
-	if type(SadeChatDB) ~= "table" then
-		SadeChatDB = {}
+	if type(ClearChatDB) ~= "table" then
+		ClearChatDB = {}
 	end
 	for key, value in pairs(ns.defaults) do
-		if SadeChatDB[key] == nil then
-			SadeChatDB[key] = value
+		if ClearChatDB[key] == nil then
+			ClearChatDB[key] = value
 		end
 	end
-	ns.db = SadeChatDB
+	-- Pencereye özel renkler ayrı bir tablo; varsayılanlar listesinde olmadığı için burada açılıyor.
+	if type(ClearChatDB.windowColors) ~= "table" then
+		ClearChatDB.windowColors = {}
+	end
+	ns.db = ClearChatDB
 end
 
 local function FindConflict()
@@ -211,8 +367,8 @@ function ns.ToggleCombatLog()
 	ns.Print(ns.db.hideCombatLog and L.COMBAT_LOG_HIDDEN or L.COMBAT_LOG_SHOWN)
 end
 
-SLASH_SADECHAT1 = "/sadechat"
-SlashCmdList.SADECHAT = function(message)
+SLASH_CLEARCHAT1 = "/clearchat"
+SlashCmdList.CLEARCHAT = function(message)
 	local command = strtrim(message or ""):lower()
 	if command == "reset" then
 		ns:ResetToDefaults()

@@ -1,47 +1,37 @@
-local addonName, ns = ...
+local _, ns = ...
 
 local Tabs = {}
 ns:RegisterModule(Tabs)
 
-local MEDIA_PATH = "Interface\\AddOns\\" .. addonName .. "\\Media\\"
-local FILL_TEXTURE = MEDIA_PATH .. "TabFill"
-local BORDER_TEXTURE = MEDIA_PATH .. "TabBorder"
-
 -- Intent: Ölçüler Blizzard'ın sekme şablonundan türetildi. Sekme 32 piksel yüksek ve yazısı
--- ortanın 5 piksel altında, yani alttan 11. pikselde duruyor. 18 piksellik hap alttan 2 piksel
--- yukarıda başlayınca yazı tam ortasına denk geliyor. Köşe parçası yüksekliğin yarısı olunca
--- 32x32'lik dokunun köşeleri bozulmadan ölçekleniyor.
+-- alttan 11. pikselde duruyor. 18 piksellik hap alttan 2 piksel yukarıda başlayınca yazı tam
+-- ortasına denk geliyor. Köşe parçası yüksekliğin yarısı olunca 32x32'lik dokunun köşeleri
+-- bozulmadan ölçekleniyor.
 local PILL_HEIGHT = 18
-local CAP_WIDTH = PILL_HEIGHT / 2
+local PILL_BOTTOM = 2
 local SIDE_INSET = 2
-local BOTTOM_OFFSET = 2
 
-local COLORS = {
-	general = { 0.22, 0.56, 1.00 },
-	combat = { 1.00, 0.55, 0.16 },
-	guild = { 0.25, 0.80, 0.32 },
-	whisper = { 0.72, 0.42, 1.00 },
-	trade = { 1.00, 0.80, 0.18 },
-	group = { 0.20, 0.80, 0.85 },
-	loot = { 0.95, 0.40, 0.55 },
-}
+-- "Alt çizgi" stili: yazının hemen altında 2 piksellik çizgi. Sığdırılmış sekmede yazının iki
+-- yanında 10'ar piksel boşluk var; çizgi 8 piksel içeriden başlayınca yazıdan biraz taşıyor.
+local LINE_HEIGHT = 2
+local LINE_BOTTOM = 2
+local LINE_INSET = 8
 
--- Intent: Sekme rengi önce pencerenin kimliğinden (Genel, Combat Log, geçici fısıltı), sonra
--- adından tahmin ediliyor. Adı tanınmayan sekmeler pencere numarasına göre sabit bir renk alır;
--- böylece rastgele değil, her girişte aynı renk görünür.
+-- Intent: Sekme rengi önce kullanıcının o pencereye verdiği özel renkten, sonra pencerenin
+-- kimliğinden (Genel, Combat Log, geçici fısıltı), sonra adından seçiliyor. Adı tanınmayan
+-- sekmeler "Diğer kanallar" rengini alıyor. Renklerin hepsi ayarlardan değiştirilebiliyor.
 local NAME_KEYWORDS = {
-	{ "guild", "guild" },
-	{ "officer", "guild" },
-	{ "whisper", "whisper" },
-	{ "trade", "trade" },
-	{ "party", "group" },
-	{ "raid", "group" },
-	{ "instance", "group" },
-	{ "group", "group" },
-	{ "loot", "loot" },
-	{ "combat", "combat" },
+	{ "guild", "colorGuild" },
+	{ "officer", "colorGuild" },
+	{ "whisper", "colorWhisper" },
+	{ "trade", "colorTrade" },
+	{ "party", "colorGroup" },
+	{ "raid", "colorGroup" },
+	{ "instance", "colorGroup" },
+	{ "group", "colorGroup" },
+	{ "loot", "colorLoot" },
+	{ "combat", "colorCombat" },
 }
-local FALLBACK_COLORS = { COLORS.group, COLORS.loot, COLORS.trade, COLORS.guild, COLORS.whisper }
 
 local BLIZZARD_ART_KEYS = {
 	"Left", "Middle", "Right",
@@ -65,34 +55,49 @@ local function GetTabName(frame)
 	return name:lower()
 end
 
-local function GetColorForFrame(frame)
+local function GetColorKey(frame)
 	if frame == ChatFrame1 then
-		return COLORS.general
+		return "colorGeneral"
 	end
 	if frame == ChatFrame2 then
-		return COLORS.combat
+		return "colorCombat"
 	end
 	if frame.isTemporary then
 		-- Intent: Geçici fısıltı pencerelerinin adı gizli değer olabilir (Blizzard da bu yüzden
 		-- onların genişliğini sabit tutuyor). Adı hiç okumadan sohbet türüne göre renk seçiyoruz.
 		local chatType = frame.chatType
 		if chatType == "WHISPER" or chatType == "BN_WHISPER" then
-			return COLORS.whisper
+			return "colorWhisper"
 		elseif chatType == "PET_BATTLE_COMBAT_LOG" then
-			return COLORS.combat
+			return "colorCombat"
 		end
-		return COLORS.guild
+		return "colorGuild"
 	end
 
 	local name = GetTabName(frame)
 	if name then
 		for _, entry in ipairs(NAME_KEYWORDS) do
 			if name:find(entry[1], 1, true) then
-				return COLORS[entry[2]]
+				return entry[2]
 			end
 		end
 	end
-	return FALLBACK_COLORS[(frame:GetID() % #FALLBACK_COLORS) + 1]
+	return "colorOther"
+end
+
+-- Intent: "Renkli sekmeler" kapalıyken sekmeler Blizzard görünümüne dönmüyor; aynı şekli koruyup
+-- tek bir sade renge (ayarlardaki "renksiz sekme rengi") geçiyor.
+function ns.GetTabColor(frame)
+	if not ns.db.coloredTabs then
+		return ns.GetColor("colorNeutral")
+	end
+	if not frame.isTemporary then
+		local custom = ns.GetWindowColor(frame:GetID())
+		if custom then
+			return custom
+		end
+	end
+	return ns.GetColor(GetColorKey(frame))
 end
 
 local function Shade(color, factor)
@@ -105,34 +110,20 @@ local function Tint(color, amount)
 		color[3] + (1 - color[3]) * amount
 end
 
--- Intent: Hap şekli üç parçadan oluşuyor (sol köşe, uzayan orta, sağ köşe). Tek bir doku
--- sekme genişliğine gerilseydi yuvarlak köşeler yazının uzunluğuna göre basılıp bozulurdu.
-local function CreatePill(tab, file, subLevel)
-	local left = tab:CreateTexture(nil, "BACKGROUND", nil, subLevel)
-	left:SetTexture(file)
-	left:SetTexCoord(0, 0.5, 0, 1)
-	left:SetSize(CAP_WIDTH, PILL_HEIGHT)
-	left:SetPoint("BOTTOMLEFT", tab, "BOTTOMLEFT", SIDE_INSET, BOTTOM_OFFSET)
-
-	local right = tab:CreateTexture(nil, "BACKGROUND", nil, subLevel)
-	right:SetTexture(file)
-	right:SetTexCoord(0.5, 1, 0, 1)
-	right:SetSize(CAP_WIDTH, PILL_HEIGHT)
-	right:SetPoint("BOTTOMRIGHT", tab, "BOTTOMRIGHT", -SIDE_INSET, BOTTOM_OFFSET)
-
-	local middle = tab:CreateTexture(nil, "BACKGROUND", nil, subLevel)
-	middle:SetTexture(file)
-	middle:SetTexCoord(0.48, 0.52, 0, 1)
+-- Hapı sekmenin altına göre yerleştirir. Sekmenin kendi yüksekliği değişse bile hap ile yazı
+-- arasındaki ilişki (ikisi de alta göre konumlu) bozulmuyor.
+local function LayoutBottomPill(pieces, tab, height, inset, bottom)
+	local left, middle, right = pieces[1], pieces[2], pieces[3]
+	local capWidth = height / 2
+	left:ClearAllPoints()
+	left:SetSize(capWidth, height)
+	left:SetPoint("BOTTOMLEFT", tab, "BOTTOMLEFT", inset, bottom)
+	right:ClearAllPoints()
+	right:SetSize(capWidth, height)
+	right:SetPoint("BOTTOMRIGHT", tab, "BOTTOMRIGHT", -inset, bottom)
+	middle:ClearAllPoints()
 	middle:SetPoint("TOPLEFT", left, "TOPRIGHT")
 	middle:SetPoint("BOTTOMRIGHT", right, "BOTTOMLEFT")
-
-	return { left, middle, right }
-end
-
-local function SetPillShown(pieces, shown)
-	for _, piece in ipairs(pieces) do
-		piece:SetShown(shown)
-	end
 end
 
 local function SetBlizzardArtAlpha(tab, alpha)
@@ -151,17 +142,36 @@ local function IsSelected(frame)
 	return frame == FCFDock_GetSelectedWindow(GENERAL_CHAT_DOCK)
 end
 
-local function Style(tab)
-	local skin = skins[tab]
-	if not skin or not ns.db.coloredTabs then
-		return
-	end
-	local frame = FCF_GetChatFrameByID(tab:GetID())
-	if not frame then
-		return
-	end
+-- Alt çizgi stili: kutu yok, sadece yazı ve seçili sekmenin altında renkli bir çizgi.
+local function StyleUnderline(skin, tab, color, opacity)
+	ns.SetPiecesShown(skin.fill, false)
+	ns.SetPiecesShown(skin.border, false)
 
-	local color = GetColorForFrame(frame)
+	local lineAlpha = 0
+	if skin.selected then
+		lineAlpha = 0.5 + 0.5 * opacity
+	elseif skin.hover then
+		lineAlpha = 0.25 + 0.25 * opacity
+	end
+	local r, g, b = Tint(color, 0.15)
+	ns.SetPiecesColor(skin.line, r, g, b, lineAlpha)
+	ns.SetPiecesShown(skin.line, lineAlpha > 0)
+
+	if skin.selected then
+		tab:GetFontString():SetTextColor(1, 1, 1)
+	else
+		tab:GetFontString():SetTextColor(Tint(color, skin.hover and 0.55 or 0.3))
+	end
+end
+
+-- Kapsül ve kutu stilleri: dolgulu hap. Seçili sekme rengin kendisiyle dolu, diğerleri koyu
+-- ve yarı saydam, kenarları renkli. Saydamlık ayarı dolgunun ve kenarın görünürlüğünü
+-- çarpıyor; yazı her zaman tam görünür kalıyor ki okunabilsin.
+local function StyleFilled(skin, tab, color, opacity)
+	ns.SetPiecesShown(skin.line, false)
+	ns.SetPiecesShown(skin.fill, true)
+	ns.SetPiecesShown(skin.border, true)
+
 	local topR, topG, topB, bottomR, bottomG, bottomB, fillAlpha
 	local borderR, borderG, borderB, borderAlpha
 	local textR, textG, textB
@@ -174,33 +184,71 @@ local function Style(tab)
 		borderAlpha = 0.9
 		textR, textG, textB = 1, 1, 1
 	else
-		local strength = skin.hover and 0.6 or 0.42
+		local strength = skin.hover and 0.5 or 0.32
 		topR, topG, topB = Shade(color, strength)
 		bottomR, bottomG, bottomB = Shade(color, strength * 0.6)
-		fillAlpha = 0.85
+		fillAlpha = 0.8
 		borderR, borderG, borderB = color[1], color[2], color[3]
-		borderAlpha = skin.hover and 0.7 or 0.45
-		textR, textG, textB = Tint(color, 0.3)
+		borderAlpha = skin.hover and 0.75 or 0.45
+		textR, textG, textB = Tint(color, skin.hover and 0.5 or 0.3)
 	end
 
-	local bottomColor = CreateColor(bottomR, bottomG, bottomB, fillAlpha)
-	local topColor = CreateColor(topR, topG, topB, fillAlpha)
+	local bottomColor = CreateColor(bottomR, bottomG, bottomB, fillAlpha * opacity)
+	local topColor = CreateColor(topR, topG, topB, fillAlpha * opacity)
 	for _, piece in ipairs(skin.fill) do
 		piece:SetGradient("VERTICAL", bottomColor, topColor)
 	end
-	for _, piece in ipairs(skin.border) do
-		piece:SetVertexColor(borderR, borderG, borderB, borderAlpha)
-	end
+	ns.SetPiecesColor(skin.border, borderR, borderG, borderB, borderAlpha * opacity)
 	tab:GetFontString():SetTextColor(textR, textG, textB)
 end
 
+local function Style(tab)
+	local skin = skins[tab]
+	if not skin or not ns.db.modernTabs then
+		return
+	end
+	local frame = FCF_GetChatFrameByID(tab:GetID())
+	if not frame then
+		return
+	end
+	local color = ns.GetTabColor(frame)
+	if ns.GetTabStyle().underline then
+		StyleUnderline(skin, tab, color, ns.db.tabOpacity)
+	else
+		StyleFilled(skin, tab, color, ns.db.tabOpacity)
+	end
+end
+
+-- Intent: Stil ayardan değişince sekmeleri yeniden yaratmak yerine sadece dokularını
+-- değiştiriyoruz; şekil parçalarının yeri ve kancalar aynı kalıyor.
+local function UpdateSkinTextures(skin)
+	local style = ns.GetTabStyle()
+	if skin.style ~= style then
+		ns.SetPiecesTexture(skin.fill, style.fill)
+		ns.SetPiecesTexture(skin.border, style.border)
+		skin.style = style
+	end
+end
+
+local function HideSkin(skin)
+	ns.SetPiecesShown(skin.fill, false)
+	ns.SetPiecesShown(skin.border, false)
+	ns.SetPiecesShown(skin.line, false)
+end
+
 local function CreateSkin(tab)
+	local style = ns.GetTabStyle()
 	local skin = {
-		fill = CreatePill(tab, FILL_TEXTURE, 1),
-		border = CreatePill(tab, BORDER_TEXTURE, 2),
+		fill = ns.CreatePill(tab, style.fill, "BACKGROUND", 1),
+		border = ns.CreatePill(tab, style.border, "BACKGROUND", 2),
+		line = ns.CreatePill(tab, ns.TAB_STYLES.capsule.fill, "BACKGROUND", 3),
+		style = style,
 		selected = false,
 		hover = false,
 	}
+	LayoutBottomPill(skin.fill, tab, PILL_HEIGHT, SIDE_INSET, PILL_BOTTOM)
+	LayoutBottomPill(skin.border, tab, PILL_HEIGHT, SIDE_INSET, PILL_BOTTOM)
+	LayoutBottomPill(skin.line, tab, LINE_HEIGHT, LINE_INSET, LINE_BOTTOM)
 	skins[tab] = skin
 
 	-- Intent: Yazıyı en üst katmana alıyoruz ki yeni çizdiğimiz hap yazının üstüne binmesin.
@@ -375,7 +423,7 @@ function Tabs:Init()
 	-- arkasından kendi renklerimizi basıyoruz; seçili sekme bilgisini de buradan öğreniyoruz.
 	hooksecurefunc("FCFTab_UpdateColors", function(tab, selected)
 		local skin = skins[tab]
-		if not skin or not ns.active or not ns.db.coloredTabs then
+		if not skin or not ns.active or not ns.db.modernTabs then
 			return
 		end
 		skin.selected = selected and true or false
@@ -404,17 +452,14 @@ function Tabs:Apply()
 			return
 		end
 
-		if ns.db.coloredTabs then
+		if ns.db.modernTabs then
 			local skin = skins[tab] or CreateSkin(tab)
+			UpdateSkinTextures(skin)
 			skin.selected = IsSelected(frame)
 			SetBlizzardArtAlpha(tab, 0)
-			SetPillShown(skin.fill, true)
-			SetPillShown(skin.border, true)
 			Style(tab)
 		elseif skins[tab] then
-			local skin = skins[tab]
-			SetPillShown(skin.fill, false)
-			SetPillShown(skin.border, false)
+			HideSkin(skins[tab])
 			SetBlizzardArtAlpha(tab, 1)
 			RestoreBlizzardTextColor(tab)
 		end

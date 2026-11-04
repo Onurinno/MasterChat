@@ -145,6 +145,77 @@ local function StyleButton(button, minimal)
 	end
 end
 
+-- Sosyal buton
+-- Intent: Sosyal butonun (arkadaş listesi) arkadaş simgesi de koyu yuvarlak arka planla tek bir
+-- doku. Chat menüsündeki gibi o dokuyu görünmez yapıp yerine kendi beyaz arkadaş simgemizi
+-- koyuyoruz. Simgemiz Blizzard'ın "grup bulundu" dokusunun (QueueButton) altında duruyor: biri
+-- gruba çağırdığında Blizzard o dokuyu kısa bir süre gösteriyor ve bizim simgemizin üstünü
+-- kapatıyor; bildirim bitince sade görünüm kendiliğinden geri geliyor.
+-- Çevrimiçi arkadaş sayısı simgenin altına sığmadığı için sağ yanına taşınıyor.
+local FRIENDS_ICON_TEXTURE = ns.MEDIA_PATH .. "IconFriends"
+local socialIcon
+local friendCountPoints
+
+local function GetSocialIcon()
+	if socialIcon then
+		return socialIcon
+	end
+	local button = QuickJoinToastButton
+	socialIcon = button:CreateTexture(nil, "BACKGROUND", nil, 1)
+	socialIcon:SetTexture(FRIENDS_ICON_TEXTURE)
+	socialIcon:SetSize(MINIMAL_ICON_SIZE, MINIMAL_ICON_SIZE)
+	socialIcon:SetPoint("CENTER")
+	button:HookScript("OnMouseDown", function()
+		socialIcon:SetPoint("CENTER", 0, -1)
+	end)
+	button:HookScript("OnMouseUp", function()
+		socialIcon:SetPoint("CENTER", 0, 0)
+	end)
+	return socialIcon
+end
+
+local function MoveFriendCount(button, minimal)
+	local count = button.FriendCount
+	if not count then
+		return
+	end
+	if minimal then
+		if not friendCountPoints then
+			friendCountPoints = {}
+			for index = 1, count:GetNumPoints() do
+				friendCountPoints[index] = { count:GetPoint(index) }
+			end
+		end
+		count:ClearAllPoints()
+		count:SetPoint("LEFT", button, "RIGHT", -2, 0)
+	elseif friendCountPoints then
+		count:ClearAllPoints()
+		for _, point in ipairs(friendCountPoints) do
+			count:SetPoint(unpack(point))
+		end
+		friendCountPoints = nil
+	end
+end
+
+local function StyleSocialButton(minimal)
+	local button = QuickJoinToastButton
+	if not button then
+		return
+	end
+	StyleButton(button, minimal)
+	-- Blizzard fareye basınca bu dokuya SetAtlas ile yeni resim veriyor; saydamlık SetAtlas'tan
+	-- etkilenmediği için bir kez sıfırlamak yetiyor.
+	if button.FriendsButton then
+		button.FriendsButton:SetAlpha(minimal and 0 or 1)
+	end
+	MoveFriendCount(button, minimal)
+	if minimal then
+		GetSocialIcon():Show()
+	elseif socialIcon then
+		socialIcon:Hide()
+	end
+end
+
 local function ApplyMinimalIcons()
 	local minimal = IsMinimal()
 	for _, button in ipairs(GetMinimalButtons()) do
@@ -157,6 +228,7 @@ local function ApplyMinimalIcons()
 	elseif menuIcon then
 		menuIcon:Hide()
 	end
+	StyleSocialButton(minimal and not ns.db.hideSocialButton)
 end
 
 -- Köşedeki sıralama, alttan yukarıya. Sesli sohbet düğmeleri sadece bir ses kanalındayken
@@ -279,7 +351,7 @@ function Buttons:Init()
 	-- Intent: Kutu GeneralDockManager'a bağlı. ChatFrame1'e bağlasaydık başka bir sekme
 	-- seçildiğinde ChatFrame1 gizlenir ve butonlar da kaybolurdu. GeneralDockManager hep görünür
 	-- ve Blizzard tam ekran pencerelerde onu chat ile birlikte taşıyor.
-	holder = CreateFrame("Frame", "SadeChatButtonHolder", GeneralDockManager)
+	holder = CreateFrame("Frame", "ClearChatButtonHolder", GeneralDockManager)
 	holder:SetFrameStrata("MEDIUM")
 	holder:SetSize(32, 32)
 	holder:SetAlpha(ns.db.buttonIdleAlpha)
