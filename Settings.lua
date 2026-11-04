@@ -132,6 +132,7 @@ function ns:CreateSettings()
 	AddHeader(L.SECTION_WINDOW)
 	local background = AddCheckbox("modernBackground", L.MODERN_BACKGROUND, L.MODERN_BACKGROUND_TIP)
 	DependsOn(AddSlider("backgroundOpacity", L.BACKGROUND_OPACITY, L.BACKGROUND_OPACITY_TIP, 0, 1, 0.05, FormatPercent), background, "modernBackground")
+	AddCheckbox("showScrollBar", L.SHOW_SCROLLBAR, L.SHOW_SCROLLBAR_TIP)
 	AddCheckbox("styleEditBox", L.STYLE_EDITBOX, L.STYLE_EDITBOX_TIP)
 
 	AddHeader(L.SECTION_BUTTONS)

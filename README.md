@@ -6,7 +6,7 @@ ClearChat does not replace the chat. It restyles Blizzard's own chat frames, so 
 
 ## Features
 
-- **Modern tabs:** see-through tabs in three styles: Capsule (rounded glass), Underline (a colored line under the selected tab) and Rounded box. Turn the option off to get the Blizzard tabs back.
+- **Modern tabs:** see-through tabs in three styles: Underline (a colored line under the selected tab, the default), Capsule (rounded glass) and Rounded box. Turn the option off to get the Blizzard tabs back.
 - **Tab colors:** each chat type has its own color (General, Combat Log, Guild, Whispers, Trade, Party and raid, Loot, other windows), and every color can be changed in the settings. Right-click the + button to give a single tab its own color. With colors turned off, the tabs keep their look in one plain color.
 - **Tab opacity:** one slider sets how solid the tabs and the + button look. Tab names always stay readable.
 - **Tabs fit their names:** a tab named "G" stays small, a tab named "Services" gets the room it needs. When the tabs would not all fit, they keep the game's equal widths.
@@ -14,6 +14,7 @@ ClearChat does not replace the chat. It restyles Blizzard's own chat frames, so 
 - **Hide the Combat Log tab:** the log keeps recording in the background, and the tab comes back when you turn the option off.
 - **+ button:** sits after the last tab. Left-click opens the chat window menu with Create New Window. Right-click opens quick options, tab style and tab colors.
 - **Modern background:** replaces the dark box and border behind the messages with a softly rounded background. Its opacity is adjustable, from fully hidden to dark.
+- **No scroll bar:** the scroll bar on the right edge of the chat is hidden by default. Scrolling with the mouse wheel and the jump-to-newest arrow keep working. It can be turned back on in the settings.
 - **Modern input box:** the box you type in becomes a rounded, see-through box whose border takes the color of the current chat type.
 - **Compact buttons:** hides the button column on the left and moves the chat channels, chat menu and social buttons to the bottom right corner. They stay faded until you hover them. Opacity and position are adjustable.
 - **Minimal icons:** the corner buttons lose their dark round backgrounds and show only their icons. The social button shows the number of online friends next to its icon.

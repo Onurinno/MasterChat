@@ -14,7 +14,7 @@ ns.defaults = {
 	-- Sekmeler
 	hideCombatLog = false,
 	modernTabs = true,
-	tabStyle = "capsule",
+	tabStyle = "underline",
 	coloredTabs = true,
 	tabOpacity = 0.6,
 	fitTabs = true,
@@ -33,6 +33,7 @@ ns.defaults = {
 	-- Pencere
 	modernBackground = true,
 	backgroundOpacity = 0,
+	showScrollBar = false,
 	styleEditBox = true,
 	-- Butonlar
 	hideSocialButton = true,
@@ -59,7 +60,7 @@ ns.TAB_STYLES = {
 	box = { fill = ns.MEDIA_PATH .. "TabFill", border = ns.MEDIA_PATH .. "TabBorder" },
 	underline = { fill = ns.MEDIA_PATH .. "CapsuleFill", border = ns.MEDIA_PATH .. "CapsuleBorder", underline = true },
 }
-ns.TAB_STYLE_ORDER = { "capsule", "underline", "box" }
+ns.TAB_STYLE_ORDER = { "underline", "capsule", "box" }
 
 function ns.GetTabStyle()
 	return ns.TAB_STYLES[ns.db.tabStyle] or ns.TAB_STYLES.capsule
@@ -273,28 +274,50 @@ function ns:Set(key, value)
 	self:ApplyAll()
 end
 
+-- Intent: Sıfırlamak, kayıttaki değerleri silmek demek; silinen her ayar otomatik olarak
+-- varsayılanına düşüyor (aşağıdaki metatable).
 function ns:ResetToDefaults()
-	for key, value in pairs(self.defaults) do
-		self.db[key] = value
+	for key in pairs(self.defaults) do
+		self.db[key] = nil
 	end
 	self.db.windowColors = {}
 	self:ApplyAll()
 end
 
+-- Intent: Kayıt dosyasına sadece kullanıcının değiştirdiği ayarlar yazılıyor; değiştirilmemiş
+-- bir ayar okunduğunda metatable onu varsayılanlar tablosundan veriyor. Böylece yeni bir sürümde
+-- bir varsayılanı değiştirirsek (örneğin sekme stili), o ayara hiç dokunmamış herkes yeni
+-- varsayılanı otomatik alıyor. Oyun kayıt dosyasını yazarken metatable'ı yok sayar, yani
+-- varsayılanlar dosyaya karışmaz.
+local DB_VERSION = 2
+
 local function InitDB()
 	if type(ClearChatDB) ~= "table" then
-		ClearChatDB = {}
+		ClearChatDB = { dbVersion = DB_VERSION }
 	end
-	for key, value in pairs(ns.defaults) do
-		if ClearChatDB[key] == nil then
-			ClearChatDB[key] = value
+	local db = ClearChatDB
+
+	-- Intent: İlk ClearChat sürümü (32d34bd) bütün varsayılanları kayda yazıyordu. O kayıtta
+	-- varsayılana eşit duran değerler büyük ihtimalle kullanıcının seçimi değil; onları silip yeni
+	-- varsayılanlara düşmelerini sağlıyoruz. O sürümde sekme stilinin varsayılanı "capsule" idi.
+	if not db.dbVersion then
+		if db.tabStyle == "capsule" then
+			db.tabStyle = nil
 		end
+		for key, value in pairs(ns.defaults) do
+			if db[key] == value then
+				db[key] = nil
+			end
+		end
+		db.dbVersion = DB_VERSION
 	end
+
 	-- Pencereye özel renkler ayrı bir tablo; varsayılanlar listesinde olmadığı için burada açılıyor.
-	if type(ClearChatDB.windowColors) ~= "table" then
-		ClearChatDB.windowColors = {}
+	if type(db.windowColors) ~= "table" then
+		db.windowColors = {}
 	end
-	ns.db = ClearChatDB
+	setmetatable(db, { __index = ns.defaults })
+	ns.db = db
 end
 
 local function FindConflict()

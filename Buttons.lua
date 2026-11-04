@@ -6,7 +6,8 @@ ns:RegisterModule(Buttons)
 -- Intent: Bir şeyi "gizlemek" için Hide() yerine görünmez bir ebeveyne taşıyoruz. Blizzard'ın
 -- solma fonksiyonu (UIFrameFadeIn) her seferinde Show() çağırdığı için Hide() kalıcı olmaz;
 -- gizli bir ebeveynin çocuğu ise Show() çağrılsa bile ekranda görünmez.
-local hiddenParent = CreateFrame("Frame")
+-- Ebeveyni UIParent: taşınan çerçeveler arayüz ölçeğini korusun, boyutları değişmesin.
+local hiddenParent = CreateFrame("Frame", nil, UIParent)
 hiddenParent:Hide()
 
 -- Butonları sağ alt köşede tutan kutu ve köşenin chat çerçevesine göre konumu.
@@ -335,6 +336,22 @@ local function ApplySideColumns(compact)
 	end)
 end
 
+-- Intent: Chat'in sağ kenarındaki kaydırma çubuğu. Gizlemek için sol sütundaki gibi görünmez
+-- ebeveyne taşıyoruz: Blizzard mesaj sayısına göre çubuğa Show/SetShown çağırıyor ve fare
+-- gelince UIFrameFadeIn ile açıyor; gizli ebeveynin çocuğu bunların hiçbiriyle görünmüyor.
+-- Fare tekerleğiyle kaydırma chat penceresinin kendisinde olduğu için çalışmaya devam ediyor.
+-- Yazı kutusu sağ kenarını çubuğa göre hizalıyor; konum bağlantıları ebeveynden bağımsız olduğu
+-- için kutunun genişliği değişmiyor. "En alta in" oku ayrı bir buton, o yerinde kalıyor.
+local function ApplyScrollBars()
+	local show = ns.db.showScrollBar
+	ns.ForEachChatFrame(function(frame)
+		local scrollBar = frame.ScrollBar
+		if scrollBar then
+			SetParentIfNeeded(scrollBar, show and frame or hiddenParent)
+		end
+	end)
+end
+
 local function ApplySocialButton()
 	if not QuickJoinToastButton then
 		return
@@ -377,4 +394,5 @@ function Buttons:Apply()
 	ApplyMinimalIcons()
 	ApplySocialButton()
 	ApplySideColumns(compact)
+	ApplyScrollBars()
 end
