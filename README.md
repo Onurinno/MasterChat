@@ -25,6 +25,7 @@ ClearChat does not replace the chat. It restyles Blizzard's own chat frames, so 
 ## Usage
 
 - `/clearchat` opens the settings. You can also find them under Options, AddOns, ClearChat.
+- `/clearchat group` opens the list of windows for the chat group.
 - `/clearchat combatlog` hides or shows the Combat Log tab.
 - `/clearchat reset` restores the defaults.
 

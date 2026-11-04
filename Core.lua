@@ -417,6 +417,9 @@ SlashCmdList.CLEARCHAT = function(message)
 		ns.Print(L.SLASH_HELP)
 	elseif command == "combatlog" then
 		ns.ToggleCombatLog()
+	elseif command == "group" then
+		-- Menü fare imlecinin olduğu yerde açılıyor.
+		ns.OpenChatGroupMenu(UIParent)
 	else
 		ns.OpenSettings()
 	end

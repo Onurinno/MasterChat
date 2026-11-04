@@ -117,9 +117,21 @@ function ns:CreateSettings()
 	AddCheckbox("newWindowButton", L.NEW_WINDOW_BUTTON, L.NEW_WINDOW_BUTTON_TIP)
 	local group = AddCheckbox("chatGroup", L.CHAT_GROUP, L.CHAT_GROUP_TIP)
 	DependsOn(group, modern, "modernTabs")
-	DependsOn(AddCheckbox("groupNameLabel", L.GROUP_NAME_LABEL, L.GROUP_NAME_LABEL_TIP), group, function()
+	local function IsGroupUsable()
 		return ns.db.modernTabs and ns.db.chatGroup
-	end)
+	end
+	-- Intent: Gruba pencere eklemek ayar panelinden de yapılabilsin. Pencere adları oyuna girince
+	-- belli olduğu için panelde sabit kutular yerine, tıklanınca o anki pencereleri listeleyen
+	-- bir buton var. Aynı menü + butonunun sağ tık menüsünde ve /clearchat group komutunda da var.
+	-- Buton şablonu yoksa (eski ya da değişmiş istemci) panelin geri kalanı yine de kurulsun.
+	if CreateSettingsButtonInitializer then
+		local chooseWindows = CreateSettingsButtonInitializer(L.CHAT_GROUP_WINDOWS, L.CHAT_GROUP_CHOOSE, function(button)
+			ns.OpenChatGroupMenu(button)
+		end, L.CHAT_GROUP_WINDOWS_TIP, true)
+		Settings.RegisterInitializer(category, chooseWindows)
+		DependsOn(chooseWindows, group, IsGroupUsable)
+	end
+	DependsOn(AddCheckbox("groupNameLabel", L.GROUP_NAME_LABEL, L.GROUP_NAME_LABEL_TIP), group, IsGroupUsable)
 
 	-- Intent: Renkler kendi bölümünde; her biri bir sohbet türüne ait. Tek bir sekmeye özel renk
 	-- + butonunun sağ tık menüsünden veriliyor, bu bölümün açıklamasında da yazıyor.

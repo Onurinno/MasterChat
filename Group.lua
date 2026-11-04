@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 
 local Group = {}
 ns:RegisterModule(Group)
@@ -56,6 +57,45 @@ function ns.IsGroupMember(frame)
 		return false
 	end
 	return ns.db.groupMembers[frame:GetID()] == true
+end
+
+-- Grup üyelerini seçme menüsü
+-- Intent: Aynı menü üç yerden açılıyor: + butonunun sağ tık menüsü, ayar panelindeki "Choose"
+-- butonu ve /clearchat group komutu. Tek bir yerden gizli kalmasın diye. Listede sadece şeride
+-- bağlı, sonradan açılmış pencereler var; en üstteki kutu tüm grubu bir tıkla kapatıp açıyor,
+-- üyelikler silinmiyor.
+function ns.AddChatGroupEntries(description)
+	description:CreateCheckbox(L.CHAT_GROUP_SHOW, function()
+		return ns.db.chatGroup
+	end, function()
+		ns:Set("chatGroup", not ns.db.chatGroup)
+	end)
+	description:CreateDivider()
+
+	local listed = false
+	for windowID = 1, Constants.ChatFrameConstants.MaxChatWindows do
+		local frame = _G["ChatFrame" .. windowID]
+		local name = ns.GetWindowName(windowID)
+		if frame and name and frame.isDocked and not frame.isStaticDocked then
+			listed = true
+			description:CreateCheckbox(name, function()
+				return ns.db.groupMembers[windowID] == true
+			end, function()
+				ns.db.groupMembers[windowID] = (not ns.db.groupMembers[windowID]) or nil
+				ns:ApplyAll()
+			end)
+		end
+	end
+	if not listed then
+		description:CreateTitle(L.CHAT_GROUP_EMPTY)
+	end
+end
+
+function ns.OpenChatGroupMenu(owner)
+	MenuUtil.CreateContextMenu(owner, function(_, rootDescription)
+		rootDescription:CreateTitle(L.CHAT_GROUP_MENU)
+		ns.AddChatGroupEntries(rootDescription)
+	end)
 end
 
 -- Noktalar
