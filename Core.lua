@@ -10,11 +10,15 @@ local L = ns.L
 -- eksik anahtarları buradan doldurduğu için eski sürümü kullananların kayıtları bozulmaz.
 ns.defaults = {
 	coloredTabs = true,
+	fitTabs = true,
 	alwaysShowTabs = true,
 	hideCombatLog = false,
+	newWindowButton = true,
 	hideBackground = true,
+	styleEditBox = true,
 	hideSocialButton = true,
 	compactButtons = true,
+	minimalIcons = true,
 	buttonIdleAlpha = 0.25,
 	buttonOffsetX = 0,
 	buttonOffsetY = 0,
@@ -23,6 +27,53 @@ ns.defaults = {
 }
 
 ns.modules = {}
+
+ns.MEDIA_PATH = "Interface\\AddOns\\" .. addonName .. "\\Media\\"
+
+-- Intent: Sekmeler, yazı kutusu ve + butonu aynı yuvarlak "hap" şeklini kullanıyor. Şekil üç
+-- parçadan oluşuyor (sol köşe, uzayan orta, sağ köşe). Tek parça doku genişliğe gerilseydi
+-- yuvarlak köşeler basılıp bozulurdu. Ortak yardımcı, her modülün aynı kesim oranlarını
+-- kullanmasını garanti ediyor.
+local PILL_TEXCOORDS = { { 0, 0.5 }, { 0.48, 0.52 }, { 0.5, 1 } }
+
+function ns.CreatePill(parent, file, layer, subLevel)
+	local pieces = {}
+	for index, coords in ipairs(PILL_TEXCOORDS) do
+		local texture = parent:CreateTexture(nil, layer, nil, subLevel)
+		texture:SetTexture(file)
+		texture:SetTexCoord(coords[1], coords[2], 0, 1)
+		pieces[index] = texture
+	end
+	return pieces
+end
+
+-- Hapı ebeveynin içine, dikeyde ortalı yerleştirir. Köşe parçası yüksekliğin yarısı olunca
+-- 32x32'lik dokunun köşeleri bozulmadan ölçekleniyor.
+function ns.LayoutPill(pieces, parent, height, insetLeft, insetRight, offsetY)
+	local left, middle, right = pieces[1], pieces[2], pieces[3]
+	local capWidth = height / 2
+	left:ClearAllPoints()
+	left:SetSize(capWidth, height)
+	left:SetPoint("LEFT", parent, "LEFT", insetLeft, offsetY)
+	right:ClearAllPoints()
+	right:SetSize(capWidth, height)
+	right:SetPoint("RIGHT", parent, "RIGHT", -insetRight, offsetY)
+	middle:ClearAllPoints()
+	middle:SetPoint("TOPLEFT", left, "TOPRIGHT")
+	middle:SetPoint("BOTTOMRIGHT", right, "BOTTOMLEFT")
+end
+
+function ns.SetPiecesShown(pieces, shown)
+	for _, piece in ipairs(pieces) do
+		piece:SetShown(shown)
+	end
+end
+
+function ns.SetPiecesColor(pieces, r, g, b, a)
+	for _, piece in ipairs(pieces) do
+		piece:SetVertexColor(r, g, b, a)
+	end
+end
 
 -- Intent: Çakışan bir eklenti varsa (aynı butonları ve pencereleri o da taşıyor) SadeChat hiçbir
 -- şeye dokunmaz. İki eklentinin aynı çerçeveyi sırayla çekiştirmesi, sebebi zor bulunan görsel
@@ -147,6 +198,19 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1)
 	end
 end)
 
+function ns.OpenSettings()
+	if ns.settingsCategory then
+		Settings.OpenToCategory(ns.settingsCategory:GetID())
+	end
+end
+
+-- Intent: Combat Log gizleme en çok aranan ayar ama ayar panelinin içinde kalınca gözden
+-- kaçabiliyor. Paneli açmadan tek komutla açıp kapatılabilsin ve ne olduğu sohbete yazılsın.
+function ns.ToggleCombatLog()
+	ns:Set("hideCombatLog", not ns.db.hideCombatLog)
+	ns.Print(ns.db.hideCombatLog and L.COMBAT_LOG_HIDDEN or L.COMBAT_LOG_SHOWN)
+end
+
 SLASH_SADECHAT1 = "/sadechat"
 SlashCmdList.SADECHAT = function(message)
 	local command = strtrim(message or ""):lower()
@@ -155,7 +219,9 @@ SlashCmdList.SADECHAT = function(message)
 		ns.Print(L.RESET_DONE)
 	elseif command == "help" then
 		ns.Print(L.SLASH_HELP)
-	elseif ns.settingsCategory then
-		Settings.OpenToCategory(ns.settingsCategory:GetID())
+	elseif command == "combatlog" then
+		ns.ToggleCombatLog()
+	else
+		ns.OpenSettings()
 	end
 end

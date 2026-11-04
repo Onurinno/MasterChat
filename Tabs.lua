@@ -252,7 +252,125 @@ local function ApplyTabAlpha(frame, tab)
 	end
 end
 
+-- Sekme genişliği
+-- Intent: Blizzard iki tür sekme kullanıyor. Genel ve Combat Log "sabit" sekmeler, genişlikleri
+-- yazıya göre. Sonradan eklenen sekmeler (Raid, Trade...) ise kaydırılabilir bir şeridin içinde
+-- ve hepsi aynı genişlikte (60-90 piksel); Blizzard şeridi kaydırırken "her sekme X piksel"
+-- hesabı yapıyor. Bu yüzden kaydırılabilir sekmeleri sadece hepsi şeride sığıyorsa ve şeritte
+-- taşma oku yoksa daraltıyoruz. O durumda kaydırma hep sıfırda kalıyor ve Blizzard'ın hesabı
+-- bozulmuyor. Sığmayan durumda Blizzard'ın eşit genişlikleri olduğu gibi kalıyor.
+local TAB_TEXT_PADDING = 20
+local MIN_TAB_WIDTH = 28
+local TAB_GAP = 1
+
+local fittedWidth = {}
+local blizzardSize = {}
+
+-- Intent: Blizzard'ın kendi kuralının aynısı. Fısıltı sekmesinin adı (oyuncu adı) Midnight'ta
+-- gizli değer olabiliyor; Blizzard bu sekmelerin genişliğini o yüzden sabit tutuyor. Biz de
+-- bunlara hiç dokunmuyoruz, yazı genişliğini ölçmeye bile çalışmıyoruz.
+local function HasSecretName(frame)
+	return frame.chatTarget and (frame.chatType == "WHISPER" or frame.chatType == "BN_WHISPER")
+end
+
+local function GetFittedWidth(frame, tab)
+	if HasSecretName(frame) then
+		return nil
+	end
+	local fontString = tab:GetFontString()
+	if not fontString then
+		return nil
+	end
+	local textWidth = fontString:GetUnboundedStringWidth()
+	if (issecretvalue and issecretvalue(textWidth)) or type(textWidth) ~= "number" then
+		return nil
+	end
+	return math.max(MIN_TAB_WIDTH, math.ceil(textWidth) + TAB_TEXT_PADDING)
+end
+
+local function SetTabWidth(tab, width)
+	-- Intent: Genişliği Blizzard en son ne yaptıysa onu saklıyoruz ki ayar kapatılınca geri
+	-- koyabilelim. Sekme zaten bizim verdiğimiz genişlikteyse bu Blizzard'ın değeri değildir.
+	-- Oyun genişliği piksele yuvarlayabildiği için birebir eşitlik yerine yarım piksel pay var.
+	local fontString = tab:GetFontString()
+	if not fittedWidth[tab] or math.abs(fittedWidth[tab] - tab:GetWidth()) > 0.5 then
+		blizzardSize[tab] = { tab:GetWidth(), fontString:GetWidth() }
+	end
+	-- Blizzard kaydırılabilir sekmelerde yazıya sabit genişlik veriyor; uzun isimler "..." ile
+	-- kesilmesin diye yazının genişliğini serbest bırakıyoruz.
+	fontString:SetWidth(0)
+	tab:SetWidth(width)
+	fittedWidth[tab] = width
+end
+
+local function RestoreTabWidth(tab)
+	local saved = blizzardSize[tab]
+	if fittedWidth[tab] and saved then
+		tab:SetWidth(saved[1])
+		tab:GetFontString():SetWidth(saved[2])
+	end
+	fittedWidth[tab] = nil
+end
+
+local function FitDockedTabs()
+	local dock = GENERAL_CHAT_DOCK
+	if not (dock and dock.DOCKED_CHAT_FRAMES) then
+		return
+	end
+
+	local enabled = ns.db.fitTabs
+	local dynamicTabs = {}
+	for _, frame in ipairs(dock.DOCKED_CHAT_FRAMES) do
+		local tab = _G[frame:GetName() .. "Tab"]
+		if tab then
+			if not enabled then
+				RestoreTabWidth(tab)
+			elseif frame.isStaticDocked then
+				local width = GetFittedWidth(frame, tab)
+				if width then
+					SetTabWidth(tab, width)
+				end
+			else
+				table.insert(dynamicTabs, { frame = frame, tab = tab })
+			end
+		end
+	end
+	if not enabled or #dynamicTabs == 0 then
+		return
+	end
+
+	local totalWidth = 0
+	for _, entry in ipairs(dynamicTabs) do
+		entry.width = GetFittedWidth(entry.frame, entry.tab)
+		totalWidth = totalWidth + (entry.width or entry.tab:GetWidth()) + TAB_GAP
+	end
+	local hasOverflow = dock.overflowButton and dock.overflowButton:IsShown()
+	local fits = not hasOverflow and totalWidth <= dock.scrollFrame:GetWidth()
+
+	for _, entry in ipairs(dynamicTabs) do
+		if fits and entry.width then
+			SetTabWidth(entry.tab, entry.width)
+		else
+			RestoreTabWidth(entry.tab)
+		end
+	end
+end
+
 function Tabs:Init()
+	-- Intent: Blizzard sekmeleri her yeniden dizdiğinde (sekme eklendi, silindi, seçildi) ve bir
+	-- pencerenin adı değiştiğinde kendi genişliklerini yeniden basıyor. Hemen arkasından bizim
+	-- genişliklerimizi geri koyuyoruz. hooksecurefunc Blizzard işini bitirdikten sonra çalışır.
+	hooksecurefunc("FCFDock_UpdateTabs", function(dock)
+		if ns.active and dock == GENERAL_CHAT_DOCK then
+			FitDockedTabs()
+		end
+	end)
+	hooksecurefunc("FCF_SetWindowName", function()
+		if ns.active then
+			FitDockedTabs()
+		end
+	end)
+
 	-- Intent: Blizzard seçili sekme değiştiğinde FCFTab_UpdateColors'ı çağırıyor. Hemen
 	-- arkasından kendi renklerimizi basıyoruz; seçili sekme bilgisini de buradan öğreniyoruz.
 	hooksecurefunc("FCFTab_UpdateColors", function(tab, selected)
@@ -303,4 +421,6 @@ function Tabs:Apply()
 
 		ApplyTabAlpha(frame, tab)
 	end)
+
+	FitDockedTabs()
 end

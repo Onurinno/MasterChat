@@ -14,8 +14,16 @@ ns.L = L
 -- Genel
 L.CONFLICT = "%s is enabled. SadeChat styles the default chat window, so it stays off while %s is running. Disable one of them and type /reload."
 L.RESET_DONE = "Settings were reset to their defaults."
-L.SLASH_HELP = "Type /sadechat to open the settings, or /sadechat reset to restore the defaults."
+L.SLASH_HELP = "Type /sadechat to open the settings, /sadechat combatlog to hide or show the Combat Log tab, or /sadechat reset to restore the defaults."
 L.COMBAT_LOG_UNDOCKED = "The Combat Log tab can only be hidden while it is docked to the main chat window."
+L.COMBAT_LOG_HIDDEN = "The Combat Log tab is hidden. Type /sadechat combatlog again to bring it back."
+L.COMBAT_LOG_SHOWN = "The Combat Log tab is visible again."
+L.OPEN_SETTINGS = "Open SadeChat settings"
+
+-- + butonu
+L.NEW_WINDOW_TOOLTIP_TITLE = "Chat windows"
+L.NEW_WINDOW_TOOLTIP_LEFT = "Left-click: open the chat window menu, then choose Create New Window."
+L.NEW_WINDOW_TOOLTIP_RIGHT = "Right-click: SadeChat quick options, including hiding the Combat Log tab."
 
 -- Ayar paneli başlıkları
 L.SECTION_TABS = "Tabs"
@@ -28,18 +36,26 @@ L.COLORED_TABS = "Colored tabs"
 L.COLORED_TABS_TIP = "Replaces the default tab art with rounded, color-coded tabs. The selected tab is filled, the others are dimmed."
 L.ALWAYS_SHOW_TABS = "Always show tabs"
 L.ALWAYS_SHOW_TABS_TIP = "Keeps the tabs fully visible instead of fading them out when the mouse leaves the chat."
+L.FIT_TABS = "Fit tabs to their names"
+L.FIT_TABS_TIP = "Makes each tab only as wide as its name. If the tabs would not all fit in the tab row, they keep the game's equal widths."
 L.HIDE_COMBAT_LOG = "Hide the Combat Log tab"
-L.HIDE_COMBAT_LOG_TIP = "Removes the Combat Log tab from the tab row. The log keeps recording in the background; turn this off to get the tab back."
+L.HIDE_COMBAT_LOG_TIP = "Removes the Combat Log tab from the tab row. The log keeps recording in the background; turn this off to get the tab back. You can also toggle it by right-clicking the + button or by typing /sadechat combatlog."
+L.NEW_WINDOW_BUTTON = "Show the + button"
+L.NEW_WINDOW_BUTTON_TIP = "Adds a + button after the last tab. Left-click opens the chat window menu with Create New Window. Right-click opens SadeChat's quick options."
 
 -- Pencere
 L.HIDE_BACKGROUND = "Hide chat background"
 L.HIDE_BACKGROUND_TIP = "Removes the dark background and border behind the chat messages, even when you hover the chat."
+L.STYLE_EDITBOX = "Modern input box"
+L.STYLE_EDITBOX_TIP = "Replaces the frame of the box you type in with a rounded, see-through box. Its border takes the color of the current chat type."
 
 -- Butonlar
 L.HIDE_SOCIAL = "Hide the social button"
 L.HIDE_SOCIAL_TIP = "Hides the friends and quick join button that sits next to the chat."
 L.COMPACT_BUTTONS = "Compact chat buttons"
 L.COMPACT_BUTTONS_TIP = "Hides the button column on the left of the chat and moves the chat channels and chat menu buttons to the bottom right corner. They stay faded until you hover them."
+L.MINIMAL_ICONS = "Minimal button icons"
+L.MINIMAL_ICONS_TIP = "Removes the dark round backgrounds of the corner buttons and shows only their icons."
 L.BUTTON_IDLE_ALPHA = "Button opacity when not hovered"
 L.BUTTON_IDLE_ALPHA_TIP = "How visible the corner buttons are while the mouse is away. 0% hides them completely until you hover the spot."
 L.BUTTON_OFFSET_X = "Button position (left / right)"

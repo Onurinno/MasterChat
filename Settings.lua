@@ -75,17 +75,23 @@ end
 function ns:CreateSettings()
 	category = Settings.RegisterVerticalLayoutCategory(addonName)
 
+	-- Intent: Combat Log gizleme en çok aranan ayar; sekmeler bölümünün en üstüne alındı ki
+	-- paneli açan kişi ilk bakışta görsün.
 	AddHeader(L.SECTION_TABS)
-	AddCheckbox("coloredTabs", L.COLORED_TABS, L.COLORED_TABS_TIP)
-	AddCheckbox("alwaysShowTabs", L.ALWAYS_SHOW_TABS, L.ALWAYS_SHOW_TABS_TIP)
 	AddCheckbox("hideCombatLog", L.HIDE_COMBAT_LOG, L.HIDE_COMBAT_LOG_TIP)
+	AddCheckbox("coloredTabs", L.COLORED_TABS, L.COLORED_TABS_TIP)
+	AddCheckbox("fitTabs", L.FIT_TABS, L.FIT_TABS_TIP)
+	AddCheckbox("alwaysShowTabs", L.ALWAYS_SHOW_TABS, L.ALWAYS_SHOW_TABS_TIP)
+	AddCheckbox("newWindowButton", L.NEW_WINDOW_BUTTON, L.NEW_WINDOW_BUTTON_TIP)
 
 	AddHeader(L.SECTION_WINDOW)
 	AddCheckbox("hideBackground", L.HIDE_BACKGROUND, L.HIDE_BACKGROUND_TIP)
+	AddCheckbox("styleEditBox", L.STYLE_EDITBOX, L.STYLE_EDITBOX_TIP)
 
 	AddHeader(L.SECTION_BUTTONS)
 	AddCheckbox("hideSocialButton", L.HIDE_SOCIAL, L.HIDE_SOCIAL_TIP)
 	local compact = AddCheckbox("compactButtons", L.COMPACT_BUTTONS, L.COMPACT_BUTTONS_TIP)
+	DependsOn(AddCheckbox("minimalIcons", L.MINIMAL_ICONS, L.MINIMAL_ICONS_TIP), compact, "compactButtons")
 	DependsOn(AddSlider("buttonIdleAlpha", L.BUTTON_IDLE_ALPHA, L.BUTTON_IDLE_ALPHA_TIP, 0, 1, 0.05, FormatPercent), compact, "compactButtons")
 	DependsOn(AddSlider("buttonOffsetX", L.BUTTON_OFFSET_X, L.BUTTON_OFFSET_X_TIP, -100, 100, 1, FormatPixels), compact, "compactButtons")
 	DependsOn(AddSlider("buttonOffsetY", L.BUTTON_OFFSET_Y, L.BUTTON_OFFSET_Y_TIP, -100, 100, 1, FormatPixels), compact, "compactButtons")

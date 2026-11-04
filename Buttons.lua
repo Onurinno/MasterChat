@@ -32,11 +32,14 @@ local function SetParentIfNeeded(frame, parent)
 	end
 end
 
+-- Intent: Butonu köşeye taşımadan önce eski yerini, ebeveynini ve boyutunu saklıyoruz. Ayar
+-- kapatılınca buton Blizzard'ın koyduğu yere ve boyuta birebir geri dönüyor.
 local function SaveState(frame)
 	if savedState[frame] then
 		return
 	end
-	local state = { parent = frame:GetParent(), points = {} }
+	local width, height = frame:GetSize()
+	local state = { parent = frame:GetParent(), points = {}, width = width, height = height }
 	for index = 1, frame:GetNumPoints() do
 		state.points[index] = { frame:GetPoint(index) }
 	end
@@ -53,7 +56,107 @@ local function RestoreState(frame)
 	for _, point in ipairs(state.points) do
 		frame:SetPoint(unpack(point))
 	end
+	frame:SetSize(state.width, state.height)
 	savedState[frame] = nil
+end
+
+-- Sade ikonlar
+-- Intent: Blizzard'ın butonlarında koyu, yuvarlak bir arka plan dokusu ve üstünde simge var.
+-- "Olabildiğince saydam" görünüm için arka planı (normal, basılı ve parlama dokuları) görünmez
+-- yapıp sadece beyaz simgeyi bırakıyoruz. Dokuları silmek yerine saydamlıklarını sıfırlıyoruz;
+-- ayar kapanınca saydamlığı geri açmak yetiyor.
+local MINIMAL_BUTTON_SIZE = 20
+local MINIMAL_ICON_SIZE = 16
+local VOICE_ICON_DEFAULT_SIZE = 15 -- Blizzard'ın şablonundaki fixedIconWidth/Height değeri.
+local CHAT_ICON_TEXTURE = ns.MEDIA_PATH .. "IconChat"
+
+local menuIcon
+
+local function GetMinimalButtons()
+	return { ChatFrameMenuButton, ChatFrameChannelButton, ChatFrameToggleVoiceDeafenButton, ChatFrameToggleVoiceMuteButton }
+end
+
+local function SetButtonArtAlpha(button, alpha)
+	local normal = button:GetNormalTexture()
+	local pushed = button:GetPushedTexture()
+	local highlight = button:GetHighlightTexture()
+	if normal then
+		normal:SetAlpha(alpha)
+	end
+	if pushed then
+		pushed:SetAlpha(alpha)
+	end
+	if highlight then
+		highlight:SetAlpha(alpha)
+	end
+end
+
+local function IsMinimal()
+	return ns.db.compactButtons and ns.db.minimalIcons
+end
+
+-- Intent: Chat menüsü butonunun simgesi arka planla tek bir doku olarak çizilmiş, ayırmak
+-- mümkün değil. Bu yüzden onun için kendi beyaz konuşma balonumuzu çiziyoruz. Basınca 1 piksel
+-- aşağı kayıyor ki tıklandığı hissedilsin.
+local function GetMenuIcon()
+	if menuIcon then
+		return menuIcon
+	end
+	menuIcon = ChatFrameMenuButton:CreateTexture(nil, "OVERLAY")
+	menuIcon:SetTexture(CHAT_ICON_TEXTURE)
+	menuIcon:SetSize(MINIMAL_ICON_SIZE, MINIMAL_ICON_SIZE)
+	menuIcon:SetPoint("CENTER")
+	ChatFrameMenuButton:HookScript("OnMouseDown", function()
+		menuIcon:SetPoint("CENTER", 0, -1)
+	end)
+	ChatFrameMenuButton:HookScript("OnMouseUp", function()
+		menuIcon:SetPoint("CENTER", 0, 0)
+	end)
+	return menuIcon
+end
+
+local hookedEnter = {}
+
+local function StyleButton(button, minimal)
+	SetButtonArtAlpha(button, minimal and 0 or 1)
+
+	-- Intent: Ses butonları durum değişince (sesli kanala girince) parlama dokusunu yeniden
+	-- atayabiliyor. Fare üstüne geldiğinde saydamlığı yeniden sıfırlayarak eski parlamanın geri
+	-- gelmesini engelliyoruz. HookScript Blizzard'ın kendi OnEnter'ını bozmaz, arkasından çalışır.
+	if not hookedEnter[button] then
+		hookedEnter[button] = true
+		button:HookScript("OnEnter", function(self)
+			if ns.active and IsMinimal() then
+				SetButtonArtAlpha(self, 0)
+			end
+		end)
+	end
+
+	if minimal then
+		button:SetSize(MINIMAL_BUTTON_SIZE, MINIMAL_BUTTON_SIZE)
+	elseif savedState[button] then
+		button:SetSize(savedState[button].width, savedState[button].height)
+	end
+
+	if button.Icon then
+		local iconSize = minimal and MINIMAL_ICON_SIZE or VOICE_ICON_DEFAULT_SIZE
+		button.Icon:SetSize(iconSize, iconSize)
+		button.Icon:SetDesaturated(minimal)
+	end
+end
+
+local function ApplyMinimalIcons()
+	local minimal = IsMinimal()
+	for _, button in ipairs(GetMinimalButtons()) do
+		if button then
+			StyleButton(button, minimal)
+		end
+	end
+	if minimal then
+		GetMenuIcon():Show()
+	elseif menuIcon then
+		menuIcon:Hide()
+	end
 end
 
 -- Köşedeki sıralama, alttan yukarıya. Sesli sohbet düğmeleri sadece bir ses kanalındayken
@@ -197,6 +300,9 @@ function Buttons:Apply()
 		holder:Hide()
 	end
 
+	-- Intent: İkon stili, butonlar yerleştikten sonra uygulanıyor; boyut değişimi StackButtons'un
+	-- kurduğu dizilimi bozmuyor çünkü butonlar birbirine alt-orta noktalarından bağlı.
+	ApplyMinimalIcons()
 	ApplySocialButton()
 	ApplySideColumns(compact)
 end

@@ -9,17 +9,24 @@ SadeChat does not replace the chat. It restyles Blizzard's own chat frames, so l
 ## Features
 
 - **Colored tabs:** rounded, color-coded tabs. The selected tab is filled and the others are dimmed. General is blue, Combat Log is orange, Guild is green, whispers are purple.
+- **Tabs fit their names:** a tab named "G" stays small, a tab named "Services" gets the room it needs. When the tabs would not all fit, they keep the game's equal widths.
 - **Always visible tabs:** tabs no longer fade out when the mouse leaves the chat.
 - **Hide the Combat Log tab:** the log keeps recording in the background, and the tab comes back when you turn the option off.
+- **+ button:** sits after the last tab. Left-click opens the chat window menu with Create New Window. Right-click opens quick options, including hiding the Combat Log tab.
 - **No background:** removes the dark box and border behind chat messages.
+- **Modern input box:** the box you type in becomes a rounded, see-through box whose border takes the color of the current chat type.
 - **Hide the social button:** removes the friends and quick join button next to the chat.
 - **Compact buttons:** hides the button column on the left and moves the chat channels and chat menu buttons to the bottom right corner. They stay faded until you hover them. Opacity and position are adjustable.
+- **Minimal icons:** the corner buttons lose their dark round backgrounds and show only their icons.
 - **Timestamps:** off by default. Pick a format in the settings, including a gray `01:41:37 |` style.
 
 ## Usage
 
 - `/sadechat` opens the settings. You can also find them under Options, AddOns, SadeChat.
+- `/sadechat combatlog` hides or shows the Combat Log tab.
 - `/sadechat reset` restores the defaults.
+
+The + button does not create the window by itself on purpose. If addon code starts the game's "new window" flow, the new window's channel lists are marked as written by an addon, and Blizzard's chat code can then fail on hidden names during combat in Midnight. Opening the game's own tab menu keeps the new window fully Blizzard-made.
 
 ## Installation
 
