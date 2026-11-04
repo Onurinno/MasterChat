@@ -20,6 +20,8 @@ ns.defaults = {
 	fitTabs = true,
 	alwaysShowTabs = true,
 	newWindowButton = true,
+	chatGroup = true,
+	groupNameLabel = true,
 	-- Sekme renkleri
 	colorGeneral = "ff388fff",
 	colorCombat = "ffff8c29",
@@ -119,6 +121,16 @@ end
 function ns.SetWindowColor(windowID, hex)
 	ns.db.windowColors[windowID] = hex
 	ns:ApplyAll()
+end
+
+-- Intent: Pencere adı birçok yerde gösteriliyor (+ menüsü, grup ipucu, ad şeridi). Midnight'ta
+-- ad gizli değer olabileceği için okuma tek yerde ve korumalı yapılıyor.
+function ns.GetWindowName(windowID)
+	local name = GetChatWindowInfo(windowID)
+	if (issecretvalue and issecretvalue(name)) or type(name) ~= "string" or name == "" then
+		return nil
+	end
+	return name
 end
 
 -- Hap şekli
@@ -281,6 +293,7 @@ function ns:ResetToDefaults()
 		self.db[key] = nil
 	end
 	self.db.windowColors = {}
+	self.db.groupMembers = {}
 	self:ApplyAll()
 end
 
@@ -312,9 +325,13 @@ local function InitDB()
 		db.dbVersion = DB_VERSION
 	end
 
-	-- Pencereye özel renkler ayrı bir tablo; varsayılanlar listesinde olmadığı için burada açılıyor.
+	-- Pencereye özel renkler ve chat grubunun üyeleri ayrı tablolar; varsayılanlar listesinde
+	-- olmadıkları için burada açılıyorlar. İkisi de pencere numarasıyla saklanıyor.
 	if type(db.windowColors) ~= "table" then
 		db.windowColors = {}
+	end
+	if type(db.groupMembers) ~= "table" then
+		db.groupMembers = {}
 	end
 	setmetatable(db, { __index = ns.defaults })
 	ns.db = db

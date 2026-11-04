@@ -115,6 +115,11 @@ function ns:CreateSettings()
 	AddCheckbox("fitTabs", L.FIT_TABS, L.FIT_TABS_TIP)
 	AddCheckbox("alwaysShowTabs", L.ALWAYS_SHOW_TABS, L.ALWAYS_SHOW_TABS_TIP)
 	AddCheckbox("newWindowButton", L.NEW_WINDOW_BUTTON, L.NEW_WINDOW_BUTTON_TIP)
+	local group = AddCheckbox("chatGroup", L.CHAT_GROUP, L.CHAT_GROUP_TIP)
+	DependsOn(group, modern, "modernTabs")
+	DependsOn(AddCheckbox("groupNameLabel", L.GROUP_NAME_LABEL, L.GROUP_NAME_LABEL_TIP), group, function()
+		return ns.db.modernTabs and ns.db.chatGroup
+	end)
 
 	-- Intent: Renkler kendi bölümünde; her biri bir sohbet türüne ait. Tek bir sekmeye özel renk
 	-- + butonunun sağ tık menüsünden veriliyor, bu bölümün açıklamasında da yazıyor.

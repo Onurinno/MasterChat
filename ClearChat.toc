@@ -12,6 +12,7 @@
 Locales.lua
 Core.lua
 Tabs.lua
+Group.lua
 CombatLog.lua
 Background.lua
 EditBox.lua

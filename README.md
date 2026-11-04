@@ -8,6 +8,7 @@ ClearChat does not replace the chat. It restyles Blizzard's own chat frames, so 
 
 - **Modern tabs:** see-through tabs in three styles: Underline (a colored line under the selected tab, the default), Capsule (rounded glass) and Rounded box. Turn the option off to get the Blizzard tabs back.
 - **Tab colors:** each chat type has its own color (General, Combat Log, Guild, Whispers, Trade, Party and raid, Loot, other windows), and every color can be changed in the settings. Right-click the + button to give a single tab its own color. With colors turned off, the tabs keep their look in one plain color.
+- **Chat group:** windows you add to the group (right-click the + button, then Chat group) become small colored dots inside one shared box. Click a dot to switch windows; the window's name shows over the top line of the chat for two seconds. General and Combat Log can't join, and while the tabs don't fit in the tab row the group shows normal tabs.
 - **Tab opacity:** one slider sets how solid the tabs and the + button look. Tab names always stay readable.
 - **Tabs fit their names:** a tab named "G" stays small, a tab named "Services" gets the room it needs. When the tabs would not all fit, they keep the game's equal widths.
 - **Always visible tabs:** tabs no longer fade out when the mouse leaves the chat.

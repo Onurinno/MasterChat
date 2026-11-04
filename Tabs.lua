@@ -202,6 +202,12 @@ local function StyleFilled(skin, tab, color, opacity)
 	tab:GetFontString():SetTextColor(textR, textG, textB)
 end
 
+local function HideSkin(skin)
+	ns.SetPiecesShown(skin.fill, false)
+	ns.SetPiecesShown(skin.border, false)
+	ns.SetPiecesShown(skin.line, false)
+end
+
 local function Style(tab)
 	local skin = skins[tab]
 	if not skin or not ns.db.modernTabs then
@@ -211,6 +217,14 @@ local function Style(tab)
 	if not frame then
 		return
 	end
+	-- Chat grubundaki sekme: kutu ve çizgi yok, yerine nokta (Group.lua).
+	if ns.groupDots[tab] then
+		HideSkin(skin)
+		ns.StyleGroupDot(tab, frame, skin.selected, skin.hover)
+		return
+	end
+	ns.HideGroupDot(tab)
+
 	local color = ns.GetTabColor(frame)
 	if ns.GetTabStyle().underline then
 		StyleUnderline(skin, tab, color, ns.db.tabOpacity)
@@ -228,12 +242,6 @@ local function UpdateSkinTextures(skin)
 		ns.SetPiecesTexture(skin.border, style.border)
 		skin.style = style
 	end
-end
-
-local function HideSkin(skin)
-	ns.SetPiecesShown(skin.fill, false)
-	ns.SetPiecesShown(skin.border, false)
-	ns.SetPiecesShown(skin.line, false)
 end
 
 local function CreateSkin(tab)
@@ -367,41 +375,72 @@ local function FitDockedTabs()
 	end
 
 	local enabled = ns.db.fitTabs
+	local groupActive = ns.IsGroupActive()
 	local dynamicTabs = {}
 	for _, frame in ipairs(dock.DOCKED_CHAT_FRAMES) do
 		local tab = _G[frame:GetName() .. "Tab"]
 		if tab then
-			if not enabled then
-				RestoreTabWidth(tab)
-			elseif frame.isStaticDocked then
-				local width = GetFittedWidth(frame, tab)
+			if frame.isStaticDocked then
+				local width = enabled and GetFittedWidth(frame, tab)
 				if width then
 					SetTabWidth(tab, width)
+				else
+					RestoreTabWidth(tab)
 				end
 			else
-				table.insert(dynamicTabs, { frame = frame, tab = tab })
+				-- Intent: Chat grubundaki pencereler isim yerine nokta olarak çiziliyor; sekmeleri
+				-- noktanın genişliğine iniyor (Group.lua). "Sığdır" ayarı kapalı olsa bile.
+				local isDot = groupActive and ns.IsGroupMember(frame)
+				table.insert(dynamicTabs, { frame = frame, tab = tab, dot = isDot })
 			end
 		end
-	end
-	if not enabled or #dynamicTabs == 0 then
-		return
 	end
 
 	local totalWidth = 0
 	for _, entry in ipairs(dynamicTabs) do
-		entry.width = GetFittedWidth(entry.frame, entry.tab)
+		if entry.dot then
+			entry.width = ns.DOT_TAB_WIDTH
+		elseif enabled then
+			entry.width = GetFittedWidth(entry.frame, entry.tab)
+		end
 		totalWidth = totalWidth + (entry.width or entry.tab:GetWidth()) + TAB_GAP
 	end
 	local hasOverflow = dock.overflowButton and dock.overflowButton:IsShown()
 	local fits = not hasOverflow and totalWidth <= dock.scrollFrame:GetWidth()
 
+	-- Intent: Nokta listesi her seferinde baştan kuruluyor. Durumu değişen sekmeler (noktaya
+	-- dönen ya da noktadan çıkan) hemen yeniden boyanıyor; şeritten ayrılan eski bir nokta
+	-- sekmesi de Blizzard'ın genişliğine geri dönüyor.
+	local previousDots = ns.groupDots
+	local dots = {}
 	for _, entry in ipairs(dynamicTabs) do
 		if fits and entry.width then
 			SetTabWidth(entry.tab, entry.width)
 		else
 			RestoreTabWidth(entry.tab)
 		end
+		if fits and entry.dot then
+			dots[entry.tab] = true
+		end
 	end
+	ns.groupDots = dots
+
+	for tab in pairs(previousDots) do
+		if not dots[tab] then
+			-- Bu turda başka bir genişlik almadıysa (örneğin şeritten ayrıldıysa) hâlâ nokta
+			-- genişliğinde kalmıştır; Blizzard'ın genişliğine geri dönüyor.
+			if fittedWidth[tab] == ns.DOT_TAB_WIDTH then
+				RestoreTabWidth(tab)
+			end
+			Style(tab)
+		end
+	end
+	for tab in pairs(dots) do
+		if not previousDots[tab] then
+			Style(tab)
+		end
+	end
+	ns.RefreshGroup()
 end
 
 function Tabs:Init()
@@ -460,6 +499,7 @@ function Tabs:Apply()
 			Style(tab)
 		elseif skins[tab] then
 			HideSkin(skins[tab])
+			ns.HideGroupDot(tab)
 			SetBlizzardArtAlpha(tab, 1)
 			RestoreBlizzardTextColor(tab)
 		end

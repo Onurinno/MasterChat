@@ -85,13 +85,7 @@ end
 -- açılıyor; renk değiştikçe sekme anında boyanıyor, "Cancel" eski rengi geri koyuyor.
 -- Renkli sekmeler kapalıyken renk seçmek, renkleri görmek istendiği anlamına geldiği için o ayarı
 -- da açıyoruz.
-local function GetWindowName(windowID)
-	local name = GetChatWindowInfo(windowID)
-	if (issecretvalue and issecretvalue(name)) or type(name) ~= "string" or name == "" then
-		return nil
-	end
-	return name
-end
+local GetWindowName = ns.GetWindowName
 
 local function AddWindowColorSwatch(submenu, frame, name)
 	local windowID = frame:GetID()
@@ -128,6 +122,38 @@ local function AddTabColorMenu(rootDescription)
 	end)
 end
 
+-- Hızlı menü: chat grubu
+-- Intent: Gruba hangi pencerelerin gireceği burada seçiliyor; sadece şeride bağlı, sonradan
+-- açılmış pencereler listeleniyor (Genel ve Combat Log sabit sekmeler, gruba giremiyor; neden
+-- Group.lua'da yazıyor). En üstteki kutu tüm grubu bir tıkla kapatıp açıyor, üyelikler silinmiyor.
+local function AddChatGroupMenu(rootDescription)
+	local submenu = rootDescription:CreateButton(L.CHAT_GROUP_MENU)
+	submenu:CreateCheckbox(L.CHAT_GROUP_SHOW, function()
+		return ns.db.chatGroup
+	end, function()
+		ns:Set("chatGroup", not ns.db.chatGroup)
+	end)
+	submenu:CreateDivider()
+
+	local listed = false
+	for windowID = 1, Constants.ChatFrameConstants.MaxChatWindows do
+		local frame = _G["ChatFrame" .. windowID]
+		local name = GetWindowName(windowID)
+		if frame and name and frame.isDocked and not frame.isStaticDocked then
+			listed = true
+			submenu:CreateCheckbox(name, function()
+				return ns.db.groupMembers[windowID] == true
+			end, function()
+				ns.db.groupMembers[windowID] = (not ns.db.groupMembers[windowID]) or nil
+				ns:ApplyAll()
+			end)
+		end
+	end
+	if not listed then
+		submenu:CreateTitle(L.CHAT_GROUP_EMPTY)
+	end
+end
+
 local function AddTabStyleMenu(rootDescription)
 	local submenu = rootDescription:CreateButton(L.TAB_STYLE)
 	local function IsSelected(styleKey)
@@ -160,6 +186,7 @@ local function OpenQuickMenu(owner)
 		AddToggle(L.STYLE_EDITBOX, "styleEditBox")
 		if ns.db.modernTabs then
 			rootDescription:CreateDivider()
+			AddChatGroupMenu(rootDescription)
 			AddTabStyleMenu(rootDescription)
 			AddTabColorMenu(rootDescription)
 		end

@@ -55,6 +55,15 @@ L.ALWAYS_SHOW_TABS_TIP = "Keeps the tabs fully visible instead of fading them ou
 L.NEW_WINDOW_BUTTON = "Show the + button"
 L.NEW_WINDOW_BUTTON_TIP = "Adds a + button after the last tab. Left-click opens the chat window menu with Create New Window. Right-click opens ClearChat's quick options."
 
+-- Chat grubu
+L.CHAT_GROUP = "Chat group"
+L.CHAT_GROUP_TIP = "Shows the windows you add to the chat group as small colored dots in one shared box. Click a dot to switch to that window, hover it to see its name. Add windows by right-clicking the + button and opening Chat group. Grouped tabs should sit next to each other; drag the tabs to reorder them. While the tabs do not fit in the tab row, the group shows normal tabs."
+L.GROUP_NAME_LABEL = "Show the window name when switching"
+L.GROUP_NAME_LABEL_TIP = "When you switch to a grouped window, its name appears over the top line of the chat for two seconds."
+L.CHAT_GROUP_MENU = "Chat group"
+L.CHAT_GROUP_SHOW = "Show grouped windows as dots"
+L.CHAT_GROUP_EMPTY = "No windows to group yet. Create a new window first."
+
 -- Sekme renkleri
 L.COLOR_GENERAL = "General"
 L.COLOR_COMBAT = "Combat Log"
