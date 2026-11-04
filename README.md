@@ -29,7 +29,7 @@ SadeChat does not replace the chat. It restyles Blizzard's own chat frames, so l
 
 ## Compatibility
 
-- Requires the retail client (Midnight, interface 12.0.7).
+- Requires the retail client (Midnight, patch 12.1.5 or later).
 - SadeChat turns itself off when **Chattynator** is enabled, because both addons move the same chat buttons. Use one of them.
 - Other addons that also hide the Combat Log tab or move the chat buttons can conflict. Turn the matching option off in one of the two addons.
 

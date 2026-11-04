@@ -16,6 +16,11 @@ if [ ! -d "$ADDONS" ]; then
 fi
 
 mkdir -p "$TARGET/Media"
-cp "$ROOT"/SadeChat.toc "$ROOT"/*.lua "$ROOT"/LICENSE "$TARGET/"
+cp "$ROOT"/*.lua "$ROOT"/LICENSE "$TARGET/"
 cp "$ROOT"/Media/*.tga "$TARGET/Media/"
+
+# Intent: TOC'taki @project-version@ yer tutucusunu yayın akışı (packager) doldurur. Elle
+# kurulumda oyunda olduğu gibi görünmesin diye burada git'ten okunan sürümle değiştiriyoruz.
+VERSION="$(git -C "$ROOT" describe --tags --always --dirty 2>/dev/null || echo dev)"
+sed "s/@project-version@/$VERSION/" "$ROOT/SadeChat.toc" > "$TARGET/SadeChat.toc"
 echo "Installed to $TARGET"

@@ -1,4 +1,4 @@
-## Interface: 120107
+## Interface: 120105, 120107
 ## Title: SadeChat
 ## Notes: A clean, colorful skin for the default chat window. Every change can be toggled in the settings panel.
 ## Author: Onurinno
