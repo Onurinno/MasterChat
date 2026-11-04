@@ -1,0 +1,25 @@
+# Intent: "v0.1.0" gibi bir etiket gönderildiğinde eklentiyi paketleyip GitHub Releases'a zip
+# olarak ekler. BigWigs packager WoW eklentileri için standart araç; TOC'taki @project-version@
+# yerine etiketteki sürümü yazar. CurseForge veya Wago anahtarları repo ayarlarına eklenirse
+# aynı akış oralara da yükler; anahtar yoksa o adımları atlar.
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+      CF_API_KEY: ${{ secrets.CF_API_KEY }}
+      WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: BigWigsMods/packager@v2

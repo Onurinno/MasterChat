@@ -1,0 +1,6 @@
+package-as: SadeChat
+
+# Intent: Oyuncuya giden zip'te sadece eklentinin çalışması için gereken dosyalar olsun.
+ignore:
+  - tools
+  - README.md
