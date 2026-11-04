@@ -90,6 +90,26 @@ local function CreateSkin(editBox)
 	return skin
 end
 
+-- Ok tuşlarıyla mesaj geçmişi
+-- Intent: Blizzard'ın yazı kutusu daha önce gönderdiğin son 32 mesajı zaten hatırlıyor, ama
+-- onlara geçmek için Alt + Yukarı/Aşağı gerekiyor; düz ok tuşları karakteri döndürüyor.
+-- SetAltArrowKeyMode(false) ile ok tuşları yazı kutusuna geçiyor: Yukarı/Aşağı geçmişte
+-- geziyor, Sol/Sağ imleci oynatıyor. Bu, kutunun oyun motorundaki bir ayarı; Blizzard'ın Lua
+-- verisine yazmadığımız için kirlenme riski yok. Otomatik tamamlama kutusu da aynı ayarı geçici
+-- olarak değiştiriyor ve kapanınca bizim değerimize dokunmadan bırakıyor.
+local arrowsChanged = {}
+
+local function ApplyArrowHistory(editBox)
+	if ns.db.arrowHistory then
+		editBox:SetAltArrowKeyMode(false)
+		arrowsChanged[editBox] = true
+	elseif arrowsChanged[editBox] then
+		-- Blizzard'ın varsayılanı (şablondaki ignoreArrows="true"): ok tuşları için Alt gerekir.
+		editBox:SetAltArrowKeyMode(true)
+		arrowsChanged[editBox] = nil
+	end
+end
+
 function EditBox:Apply()
 	ns.ForEachChatFrame(function(frame)
 		local editBox = frame.editBox
@@ -109,5 +129,7 @@ function EditBox:Apply()
 			ns.SetPiecesShown(skin.fill, false)
 			ns.SetPiecesShown(skin.border, false)
 		end
+
+		ApplyArrowHistory(editBox)
 	end)
 end

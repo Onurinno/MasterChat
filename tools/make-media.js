@@ -84,6 +84,12 @@ const frontPerson = (x, y, grow) =>
 const backPerson = (x, y) => insideCircle(x, y, 22, 9, 4.5) || insideRounded(x, y, 16, 16, 29, 26, 6);
 const iconFriends = (x, y) => frontPerson(x, y, 0) || (backPerson(x, y) && !frontPerson(x, y, 2));
 
+// Kopyalama ikonu: önde dolu bir sayfa, arkasında sağ üstte ikinci sayfanın görünen kenarı.
+// Öndeki sayfanın biraz genişletilmiş hali arkadakinden çıkarılıyor; aralarında ince boşluk kalıyor.
+const frontPage = (x, y, grow) => insideRounded(x, y, 4 - grow, 11 - grow, 21 + grow, 28 + grow, 3 + grow);
+const backPage = (x, y) => insideRounded(x, y, 11, 4, 28, 21, 3);
+const iconCopy = (x, y) => frontPage(x, y, 0) || (backPage(x, y) && !frontPage(x, y, 2.5));
+
 function writeTGA(file, shape) {
   const header = Buffer.alloc(18);
   header[2] = 2; // sıkıştırılmamış, gerçek renk
@@ -125,3 +131,4 @@ writeTGA("IconPlus.tga", iconPlus);
 writeTGA("CapsuleFill.tga", capsuleFill);
 writeTGA("CapsuleBorder.tga", capsuleBorder);
 writeTGA("IconFriends.tga", iconFriends);
+writeTGA("IconCopy.tga", iconCopy);

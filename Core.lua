@@ -37,10 +37,12 @@ ns.defaults = {
 	backgroundOpacity = 0,
 	showScrollBar = false,
 	styleEditBox = true,
+	arrowHistory = true,
 	-- Butonlar
 	hideSocialButton = true,
 	compactButtons = true,
 	minimalIcons = true,
+	copyButton = true,
 	buttonIdleAlpha = 0.25,
 	buttonOffsetX = 0,
 	buttonOffsetY = 0,
@@ -293,7 +295,7 @@ function ns:ResetToDefaults()
 		self.db[key] = nil
 	end
 	self.db.windowColors = {}
-	self.db.groupMembers = {}
+	self.db.groups = {}
 	self:ApplyAll()
 end
 
@@ -325,13 +327,21 @@ local function InitDB()
 		db.dbVersion = DB_VERSION
 	end
 
-	-- Pencereye özel renkler ve chat grubunun üyeleri ayrı tablolar; varsayılanlar listesinde
-	-- olmadıkları için burada açılıyorlar. İkisi de pencere numarasıyla saklanıyor.
+	-- Pencereye özel renkler ve chat grupları ayrı tablolar; varsayılanlar listesinde olmadıkları
+	-- için burada açılıyorlar. Pencereler numarasıyla saklanıyor.
 	if type(db.windowColors) ~= "table" then
 		db.windowColors = {}
 	end
-	if type(db.groupMembers) ~= "table" then
-		db.groupMembers = {}
+	if type(db.groups) ~= "table" then
+		db.groups = {}
+	end
+	-- Intent: Bir önceki sürümde tek, isimsiz bir grup vardı (groupMembers). İçinde pencere varsa
+	-- "Group 1" adıyla yeni gruplar listesine taşınıyor ki kurulan grup kaybolmasın.
+	if type(db.groupMembers) == "table" then
+		if next(db.groupMembers) ~= nil and #db.groups == 0 then
+			table.insert(db.groups, { name = L.GROUP_DEFAULT_NAME:format(1), members = db.groupMembers })
+		end
+		db.groupMembers = nil
 	end
 	setmetatable(db, { __index = ns.defaults })
 	ns.db = db
@@ -420,6 +430,8 @@ SlashCmdList.CLEARCHAT = function(message)
 	elseif command == "group" then
 		-- Menü fare imlecinin olduğu yerde açılıyor.
 		ns.OpenChatGroupMenu(UIParent)
+	elseif command == "copy" then
+		ns.OpenCopyWindow()
 	else
 		ns.OpenSettings()
 	end

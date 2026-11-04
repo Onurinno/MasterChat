@@ -236,6 +236,10 @@ end
 -- görünür; boşluk kalmasın diye en üste konuyorlar.
 local function GetStackOrder()
 	local order = { ChatFrameMenuButton, ChatFrameChannelButton }
+	-- ClearChat'in kendi kopyalama butonu (Copy.lua); kapalıysa sıraya girmiyor ve gizleniyor.
+	if ns.copyButton and ns.db.copyButton then
+		table.insert(order, ns.copyButton)
+	end
 	if not ns.db.hideSocialButton then
 		table.insert(order, QuickJoinToastButton)
 	end
@@ -395,4 +399,10 @@ function Buttons:Apply()
 	ApplySocialButton()
 	ApplySideColumns(compact)
 	ApplyScrollBars()
+
+	-- Kopyalama butonu sadece köşe dizisinde yaşıyor; dizi kapalıysa ya da ayar kapalıysa gizli.
+	-- Kopyalama yine + menüsünden ve /clearchat copy komutundan açılabiliyor.
+	if ns.copyButton then
+		ns.copyButton:SetShown(compact and ns.db.copyButton)
+	end
 end

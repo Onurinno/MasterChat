@@ -122,11 +122,6 @@ local function AddTabColorMenu(rootDescription)
 	end)
 end
 
--- Hızlı menü: chat grubu (menünün içeriği Group.lua'da, başka yerlerden de açılıyor)
-local function AddChatGroupMenu(rootDescription)
-	ns.AddChatGroupEntries(rootDescription:CreateButton(L.CHAT_GROUP_MENU))
-end
-
 local function AddTabStyleMenu(rootDescription)
 	local submenu = rootDescription:CreateButton(L.TAB_STYLE)
 	local function IsSelected(styleKey)
@@ -140,11 +135,21 @@ local function AddTabStyleMenu(rootDescription)
 	end
 end
 
--- Intent: Sağ tık menüsü ClearChat'in en çok kullanılan ayarlarını tek tıkla açıp kapatıyor.
--- Combat Log gizleme ayarı panelin içinde gözden kaçtığı için en üstte duruyor.
+-- Intent: Sağ tık menüsü. En üstte chat grubu oluşturma ve mevcut gruplar, sonra chat'i kopyalama,
+-- sonra en çok kullanılan ayarlar. "Grup oluştur" Blizzard'ın sol tık menüsüne (Create New Window
+-- yanına) eklenmiyor: o menüye eklenti kodundan öğe eklemek menünün kendi öğelerini de "eklenti
+-- eliyle yazılmış" yapar ve Create New Window'u güvenli tutmak için kurduğumuz yolu bozar.
 local function OpenQuickMenu(owner)
 	MenuUtil.CreateContextMenu(owner, function(_, rootDescription)
 		rootDescription:CreateTitle("ClearChat")
+		if ns.db.modernTabs then
+			ns.AddChatGroupEntries(rootDescription)
+			rootDescription:CreateDivider()
+		end
+		rootDescription:CreateButton(L.COPY_CHAT, function()
+			ns.OpenCopyWindow()
+		end)
+		rootDescription:CreateDivider()
 		local function AddToggle(label, key)
 			rootDescription:CreateCheckbox(label, function()
 				return ns.db[key]
@@ -159,7 +164,6 @@ local function OpenQuickMenu(owner)
 		AddToggle(L.STYLE_EDITBOX, "styleEditBox")
 		if ns.db.modernTabs then
 			rootDescription:CreateDivider()
-			AddChatGroupMenu(rootDescription)
 			AddTabStyleMenu(rootDescription)
 			AddTabColorMenu(rootDescription)
 		end

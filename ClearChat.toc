@@ -13,10 +13,12 @@ Locales.lua
 Core.lua
 Tabs.lua
 Group.lua
+GroupDialog.lua
 CombatLog.lua
 Background.lua
 EditBox.lua
 Buttons.lua
 NewWindow.lua
+Copy.lua
 Timestamps.lua
 Settings.lua

@@ -4,20 +4,29 @@ local L = ns.L
 local Group = {}
 ns:RegisterModule(Group)
 
--- Intent: Chat grubu. Kullanıcının gruba eklediği pencerelerin sekmeleri isim yerine küçük renkli
--- noktalara dönüşüyor ve hepsi tek bir ortak kutunun içinde duruyor: [● ● ●]. Bir noktaya
--- tıklayınca o pencereye geçiliyor; geçilen pencerenin adı chat'in en üst satırının üstünde iki
--- saniye görünüp kayboluyor.
+-- Intent: Chat grupları. Kullanıcı bir grup oluşturup ona isim veriyor ve içine mevcut
+-- pencerelerden istediklerini koyuyor (GroupDialog.lua). Gruptaki pencerelerin sekmeleri isim
+-- yerine küçük renkli noktalara dönüşüyor ve aynı gruptakiler tek bir ortak kutuda duruyor:
+-- [● ● ●]. Bir noktaya tıklayınca o pencereye geçiliyor; adı chat'in en üst satırının üstünde iki
+-- saniye görünüp kayboluyor. Bir pencereye yeni mesaj gelince noktasının altında küçük bir
+-- parıltı yanıp sönüyor, pencereye geçince sönüyor.
 --
 -- Neden noktalar Blizzard'ın gerçek sekmeleri: Sekmeleri gizleyip yerine kendi butonlarımızı
 -- koysaydık, pencere değiştirmek için Blizzard'ın seçim fonksiyonunu eklenti kodundan çağırmamız
 -- gerekirdi. Bu, yazı kutusunun hangi pencereye yazdığını tutan Blizzard verisini "eklenti eliyle
--- yazılmış" yapabilirdi. Gerçek sekmeyi küçültüp üstüne nokta çizince tıklama, sürükleme, sağ tık
--- menüsü ve yeni mesaj parlaması Blizzard'ın kendi koduyla çalışmaya devam ediyor.
+-- yazılmış" yapabilirdi. Gerçek sekmeyi küçültüp üstüne nokta çizince tıklama, sürükleme ve sağ
+-- tık menüsü Blizzard'ın kendi koduyla çalışmaya devam ediyor.
+--
+-- Neden grup toplu taşınamıyor: Sekmeleri yer değiştirmek ya da şeritten ayırmak Blizzard'ın
+-- FCF_DockFrame / FCF_UnDockFrame fonksiyonlarıyla yapılıyor ve bunlar pencerenin isDocked alanına
+-- ve şeridin DOCKED_CHAT_FRAMES listesine yazıyor. Bu liste her pencere seçiminde ve gelen her
+-- fısıltı penceresinde Blizzard tarafından okunuyor. Eklenti kodundan yazılırsa Midnight'ta savaş
+-- sırasındaki gizli isimlerle çalışan Blizzard kodu hata verebilir. Sekmeler tek tek Blizzard'ın
+-- kendi sürüklemesiyle taşınıyor; yan yana kaldıkça ortak kutu onları kendiliğinden sarıyor.
 --
 -- Sınır: Sekmeler şeride sığmayınca Blizzard bir taşma oku gösteriyor ve şeridi "her sekme aynı
 -- genişlikte" hesabıyla kaydırıyor. O durumda sekme genişliklerine dokunmak kaydırmayı bozacağı
--- için grup geçici olarak normal sekmelere dönüyor (Tabs.lua, FitDockedTabs).
+-- için gruplar geçici olarak normal sekmelere dönüyor (Tabs.lua, FitDockedTabs).
 
 -- Nokta sekmesi 16 piksel geniş; nokta tam ortada, yazının durduğu yükseklikte (alttan 11. piksel).
 ns.DOT_TAB_WIDTH = 16
@@ -25,6 +34,14 @@ local DOT_CENTER_FROM_BOTTOM = 11
 local DOT_SIZE = 7
 local DOT_SELECTED_SIZE = 8
 local HALO_SIZE = 14
+
+-- Bildirim parıltısı: Blizzard'ın normal sekmelerde kullandığı "yeni mesaj" dokusunun küçüğü,
+-- noktanın hemen altında. Blizzard'ın kendi parıltısı 16 piksellik sekmeye sığmıyor (sekmenin
+-- iki yanından 8 ve 24 piksel içeride başlıyor), bu yüzden kendimiz çiziyoruz.
+local ALERT_TEXTURE = "Interface\\ChatFrame\\ChatFrameTab-NewMessage"
+local ALERT_WIDTH = 16
+local ALERT_HEIGHT = 8
+local ALERT_CENTER_FROM_BOTTOM = 4
 
 -- Ortak kutu sekme haplarıyla aynı ölçüde: 18 piksel yüksek, sekmenin altından 2 piksel yukarıda.
 local BOX_HEIGHT = 18
@@ -48,6 +65,18 @@ function ns.IsGroupActive()
 	return ns.db.modernTabs and ns.db.chatGroup
 end
 
+-- Grup verisi
+-- Kayıt biçimi: ns.db.groups = { { name = "Kanallar", members = { [5] = true, [6] = true } }, ... }
+-- Bir pencere aynı anda tek bir grupta olabiliyor.
+function ns.GetGroupOfWindow(windowID)
+	for index, group in ipairs(ns.db.groups) do
+		if group.members[windowID] then
+			return group, index
+		end
+	end
+	return nil
+end
+
 -- Intent: Gruba sadece sonradan açılan, şeride bağlı kalıcı pencereler girebiliyor. Genel ve
 -- Combat Log "sabit" sekmeler; Blizzard onları kaydırılabilir şeridin dışında tutuyor ve ortak
 -- kutu iki farklı şeride yayılamıyor. Geçici fısıltı pencereleri de giremiyor, çünkü numaraları
@@ -56,39 +85,77 @@ function ns.IsGroupMember(frame)
 	if frame.isStaticDocked or frame.isTemporary then
 		return false
 	end
-	return ns.db.groupMembers[frame:GetID()] == true
+	return ns.GetGroupOfWindow(frame:GetID()) ~= nil
 end
 
--- Grup üyelerini seçme menüsü
--- Intent: Aynı menü üç yerden açılıyor: + butonunun sağ tık menüsü, ayar panelindeki "Choose"
--- butonu ve /clearchat group komutu. Tek bir yerden gizli kalmasın diye. Listede sadece şeride
--- bağlı, sonradan açılmış pencereler var; en üstteki kutu tüm grubu bir tıkla kapatıp açıyor,
--- üyelikler silinmiyor.
+function ns.GetGroupableWindows()
+	local windows = {}
+	for windowID = 1, Constants.ChatFrameConstants.MaxChatWindows do
+		local frame = _G["ChatFrame" .. windowID]
+		local name = ns.GetWindowName(windowID)
+		if frame and name and frame.isDocked and not frame.isStaticDocked then
+			table.insert(windows, { id = windowID, name = name, frame = frame })
+		end
+	end
+	return windows
+end
+
+-- Intent: Kaydederken seçilen pencereler başka gruplardan çıkarılıyor (bir pencere tek grupta).
+-- Böylece boşalan bir grup kalırsa o da siliniyor; listede boş grup birikmiyor.
+function ns.SaveGroup(index, name, members)
+	local groups = ns.db.groups
+	for otherIndex, group in ipairs(groups) do
+		if otherIndex ~= index then
+			for windowID in pairs(members) do
+				group.members[windowID] = nil
+			end
+		end
+	end
+	if index and groups[index] then
+		groups[index].name = name
+		groups[index].members = members
+	else
+		table.insert(groups, { name = name, members = members })
+	end
+	for groupIndex = #groups, 1, -1 do
+		if next(groups[groupIndex].members) == nil then
+			table.remove(groups, groupIndex)
+		end
+	end
+	ns:ApplyAll()
+end
+
+function ns.DeleteGroup(index)
+	table.remove(ns.db.groups, index)
+	ns:ApplyAll()
+end
+
+-- Grup menüsü
+-- Intent: Aynı menü üç yerden açılıyor: + butonunun sağ tık menüsü, ayar panelindeki buton ve
+-- /clearchat group komutu. En üstte "Grup oluştur", altında mevcut gruplar (düzenle / sil).
 function ns.AddChatGroupEntries(description)
+	description:CreateButton(L.GROUP_CREATE, function()
+		ns.OpenGroupDialog()
+	end)
+	local groups = ns.db.groups
+	if #groups > 0 then
+		description:CreateDivider()
+		for index, group in ipairs(groups) do
+			local submenu = description:CreateButton(group.name)
+			submenu:CreateButton(L.GROUP_EDIT, function()
+				ns.OpenGroupDialog(index)
+			end)
+			submenu:CreateButton(L.GROUP_DELETE, function()
+				ns.DeleteGroup(index)
+			end)
+		end
+	end
+	description:CreateDivider()
 	description:CreateCheckbox(L.CHAT_GROUP_SHOW, function()
 		return ns.db.chatGroup
 	end, function()
 		ns:Set("chatGroup", not ns.db.chatGroup)
 	end)
-	description:CreateDivider()
-
-	local listed = false
-	for windowID = 1, Constants.ChatFrameConstants.MaxChatWindows do
-		local frame = _G["ChatFrame" .. windowID]
-		local name = ns.GetWindowName(windowID)
-		if frame and name and frame.isDocked and not frame.isStaticDocked then
-			listed = true
-			description:CreateCheckbox(name, function()
-				return ns.db.groupMembers[windowID] == true
-			end, function()
-				ns.db.groupMembers[windowID] = (not ns.db.groupMembers[windowID]) or nil
-				ns:ApplyAll()
-			end)
-		end
-	end
-	if not listed then
-		description:CreateTitle(L.CHAT_GROUP_EMPTY)
-	end
 end
 
 function ns.OpenChatGroupMenu(owner)
@@ -98,9 +165,50 @@ function ns.OpenChatGroupMenu(owner)
 	end)
 end
 
--- Noktalar
+-- Okunmamış mesaj
+-- Intent: Gruptaki gizli (o an seçili olmayan) bir pencereye mesaj eklenince işaretliyoruz.
+-- hooksecurefunc pencerenin AddMessage'ı bittikten sonra çalışıyor ve Blizzard'ın mesaj
+-- yazmasına karışmıyor. Mesajın kendisine hiç bakılmıyor (Midnight'ta gizli değer olabilir);
+-- sadece pencerenin o an görünüp görünmediği soruluyor.
+local unread = {}
+local hookedFrames = {}
 local dots = {}
 
+local function UpdateAlert(tab, frame)
+	local dot = dots[tab]
+	if not dot then
+		return
+	end
+	if ns.groupDots[tab] and unread[frame] then
+		dot.alert:Show()
+		if not dot.alertAnim:IsPlaying() then
+			dot.alertAnim:Play()
+		end
+	else
+		dot.alertAnim:Stop()
+		dot.alert:Hide()
+	end
+end
+
+local function OnMemberMessage(frame)
+	if not ns.active or frame:IsShown() then
+		return
+	end
+	local tab = _G[frame:GetName() .. "Tab"]
+	if tab and ns.groupDots[tab] and not unread[frame] then
+		unread[frame] = true
+		UpdateAlert(tab, frame)
+	end
+end
+
+local function HookMemberFrame(frame)
+	if not hookedFrames[frame] then
+		hookedFrames[frame] = true
+		hooksecurefunc(frame, "AddMessage", OnMemberMessage)
+	end
+end
+
+-- Noktalar
 local function OnDotEnter(tab)
 	if not ns.groupDots[tab] then
 		return
@@ -109,6 +217,10 @@ local function OnDotEnter(tab)
 	if name then
 		GameTooltip:SetOwner(tab, "ANCHOR_TOP")
 		GameTooltip:SetText(name)
+		local group = ns.GetGroupOfWindow(tab:GetID())
+		if group then
+			GameTooltip:AddLine(group.name, 0.7, 0.7, 0.7)
+		end
 		GameTooltip:Show()
 	end
 end
@@ -127,13 +239,36 @@ local function GetDot(tab)
 	dot = {
 		halo = tab:CreateTexture(nil, "ARTWORK", nil, 1),
 		fill = tab:CreateTexture(nil, "ARTWORK", nil, 2),
+		alert = tab:CreateTexture(nil, "ARTWORK", nil, 3),
 	}
-	for _, texture in pairs(dot) do
-		texture:SetTexture(CIRCLE_TEXTURE)
-		texture:SetPoint("CENTER", tab, "BOTTOM", 0, DOT_CENTER_FROM_BOTTOM)
+	for _, key in ipairs({ "halo", "fill" }) do
+		dot[key]:SetTexture(CIRCLE_TEXTURE)
+		dot[key]:SetPoint("CENTER", tab, "BOTTOM", 0, DOT_CENTER_FROM_BOTTOM)
 	end
 	dot.halo:SetSize(HALO_SIZE, HALO_SIZE)
-	-- Intent: Nokta adı göstermediği için üstüne gelince pencerenin adı ipucu olarak çıkıyor.
+
+	dot.alert:SetTexture(ALERT_TEXTURE)
+	dot.alert:SetBlendMode("ADD")
+	dot.alert:SetSize(ALERT_WIDTH, ALERT_HEIGHT)
+	dot.alert:SetPoint("CENTER", tab, "BOTTOM", 0, ALERT_CENTER_FROM_BOTTOM)
+	dot.alert:Hide()
+	-- Intent: Yanıp sönme kendi animasyonumuz. Blizzard'ın ortak "eşzamanlı parlama" listesine
+	-- kayıt olmuyoruz; o liste Blizzard sekmelerinin parlamasını da yönettiği için eklenti
+	-- yazarsa onları kirletebilirdi.
+	dot.alertAnim = dot.alert:CreateAnimationGroup()
+	dot.alertAnim:SetLooping("REPEAT")
+	local fadeIn = dot.alertAnim:CreateAnimation("Alpha")
+	fadeIn:SetFromAlpha(0.25)
+	fadeIn:SetToAlpha(1)
+	fadeIn:SetDuration(0.8)
+	fadeIn:SetOrder(1)
+	local fadeOut = dot.alertAnim:CreateAnimation("Alpha")
+	fadeOut:SetFromAlpha(1)
+	fadeOut:SetToAlpha(0.25)
+	fadeOut:SetDuration(0.8)
+	fadeOut:SetOrder(2)
+
+	-- Intent: Nokta adı göstermediği için üstüne gelince pencerenin ve grubun adı ipucu olarak çıkıyor.
 	tab:HookScript("OnEnter", OnDotEnter)
 	tab:HookScript("OnLeave", OnDotLeave)
 	dots[tab] = dot
@@ -143,6 +278,7 @@ end
 -- Seçili pencerenin noktası biraz daha büyük ve etrafında aynı renkte yumuşak bir hale var.
 function ns.StyleGroupDot(tab, frame, selected, hover)
 	local dot = GetDot(tab)
+	HookMemberFrame(frame)
 	local color = ns.GetTabColor(frame)
 	tab:GetFontString():SetAlpha(0)
 
@@ -158,6 +294,11 @@ function ns.StyleGroupDot(tab, frame, selected, hover)
 	else
 		dot.halo:Hide()
 	end
+
+	if selected then
+		unread[frame] = nil
+	end
+	UpdateAlert(tab, frame)
 end
 
 function ns.HideGroupDot(tab)
@@ -165,6 +306,8 @@ function ns.HideGroupDot(tab)
 	if dot then
 		dot.fill:Hide()
 		dot.halo:Hide()
+		dot.alertAnim:Stop()
+		dot.alert:Hide()
 	end
 	tab:GetFontString():SetAlpha(1)
 end
@@ -195,19 +338,21 @@ local function GetBox(index, parent)
 	return box
 end
 
--- Intent: Gruptaki sekmeler şeritte yan yana durmuyorsa (arada gruba ait olmayan bir sekme
--- varsa) her yan yana parça kendi kutusunu alıyor. Sekme sırasını kullanıcı sürükleyerek
--- değiştiriyor; sırayı eklenti kodundan değiştirmek Blizzard'ın sekme listesine yazmak olurdu.
+-- Intent: Aynı gruptan yan yana duran nokta sekmeleri tek bir kutuya giriyor. Araya başka bir
+-- sekme ya da başka bir grubun noktası girerse yeni kutu başlıyor. Sekme sırasını kullanıcı
+-- sürükleyerek değiştiriyor; sırayı eklenti kodundan değiştirmek Blizzard'ın sekme listesine
+-- yazmak olurdu (yukarıdaki açıklama).
 function ns.RefreshGroup()
 	local runs = {}
 	local current
 	for _, frame in ipairs(GENERAL_CHAT_DOCK.DOCKED_CHAT_FRAMES) do
 		local tab = _G[frame:GetName() .. "Tab"]
-		if tab and ns.groupDots[tab] then
-			if current then
+		local group = tab and ns.groupDots[tab] and ns.GetGroupOfWindow(frame:GetID())
+		if group then
+			if current and current.group == group then
 				current.last = tab
 			else
-				current = { first = tab, last = tab }
+				current = { group = group, first = tab, last = tab }
 				table.insert(runs, current)
 			end
 		else
@@ -269,7 +414,7 @@ end
 
 -- Intent: Şerit chat penceresinin en üst satırını kaplıyor (isteğe göre tasarım). Yüksekliği
 -- pencerenin yazı boyutundan hesaplanıyor; yazı büyütülünce şerit de büyüyor ve tam bir satırı
--- örtüyor.
+-- örtüyor. Yazı "Grup adı · Pencere adı" biçiminde, grup adı soluk.
 local function ShowNameLabel(frame)
 	local name = ns.GetWindowName(frame:GetID())
 	if not name then
@@ -292,9 +437,14 @@ local function ShowNameLabel(frame)
 	end
 
 	local color = ns.GetTabColor(frame)
+	local r = color[1] + (1 - color[1]) * 0.35
+	local g = color[2] + (1 - color[2]) * 0.35
+	local b = color[3] + (1 - color[3]) * 0.35
 	label.dot:SetVertexColor(color[1], color[2], color[3], 1)
-	label.text:SetText(name)
-	label.text:SetTextColor(color[1] + (1 - color[1]) * 0.35, color[2] + (1 - color[2]) * 0.35, color[3] + (1 - color[3]) * 0.35)
+	local group = ns.GetGroupOfWindow(frame:GetID())
+	local prefix = group and ("|cff9aa3b5" .. group.name .. "  ·  |r") or ""
+	label.text:SetText(prefix .. name)
+	label.text:SetTextColor(r, g, b)
 
 	label.elapsed = 0
 	label:SetAlpha(1)
@@ -310,12 +460,16 @@ end
 function Group:Init()
 	-- Intent: Pencere seçimi değişince (noktaya tıklandı ya da başka bir sekmeye geçildi)
 	-- Blizzard FCFDock_SelectWindow'u çağırıyor. Arkasından, seçilen pencere gruptaysa adını
-	-- gösteriyoruz; grupta değilse açık kalmış şeridi kapatıyoruz.
+	-- gösteriyoruz ve bildirimini söndürüyoruz; grupta değilse açık kalmış şeridi kapatıyoruz.
 	hooksecurefunc("FCFDock_SelectWindow", function(dock, frame)
-		if not ns.active or dock ~= GENERAL_CHAT_DOCK then
+		if not ns.active or dock ~= GENERAL_CHAT_DOCK or not frame then
 			return
 		end
-		local tab = frame and _G[frame:GetName() .. "Tab"]
+		unread[frame] = nil
+		local tab = _G[frame:GetName() .. "Tab"]
+		if tab then
+			UpdateAlert(tab, frame)
+		end
 		if ns.db.groupNameLabel and tab and ns.groupDots[tab] then
 			ShowNameLabel(frame)
 		else

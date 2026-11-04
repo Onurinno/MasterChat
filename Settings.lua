@@ -120,9 +120,9 @@ function ns:CreateSettings()
 	local function IsGroupUsable()
 		return ns.db.modernTabs and ns.db.chatGroup
 	end
-	-- Intent: Gruba pencere eklemek ayar panelinden de yapılabilsin. Pencere adları oyuna girince
-	-- belli olduğu için panelde sabit kutular yerine, tıklanınca o anki pencereleri listeleyen
-	-- bir buton var. Aynı menü + butonunun sağ tık menüsünde ve /clearchat group komutunda da var.
+	-- Intent: Grup oluşturma ve düzenleme ayar panelinden de açılabilsin. Tıklanınca "Grup oluştur"
+	-- ve mevcut grupları içeren menü açılıyor. Aynı menü + butonunun sağ tık menüsünde ve
+	-- /clearchat group komutunda da var.
 	-- Buton şablonu yoksa (eski ya da değişmiş istemci) panelin geri kalanı yine de kurulsun.
 	if CreateSettingsButtonInitializer then
 		local chooseWindows = CreateSettingsButtonInitializer(L.CHAT_GROUP_WINDOWS, L.CHAT_GROUP_CHOOSE, function(button)
@@ -151,11 +151,13 @@ function ns:CreateSettings()
 	DependsOn(AddSlider("backgroundOpacity", L.BACKGROUND_OPACITY, L.BACKGROUND_OPACITY_TIP, 0, 1, 0.05, FormatPercent), background, "modernBackground")
 	AddCheckbox("showScrollBar", L.SHOW_SCROLLBAR, L.SHOW_SCROLLBAR_TIP)
 	AddCheckbox("styleEditBox", L.STYLE_EDITBOX, L.STYLE_EDITBOX_TIP)
+	AddCheckbox("arrowHistory", L.ARROW_HISTORY, L.ARROW_HISTORY_TIP)
 
 	AddHeader(L.SECTION_BUTTONS)
 	AddCheckbox("hideSocialButton", L.HIDE_SOCIAL, L.HIDE_SOCIAL_TIP)
 	local compact = AddCheckbox("compactButtons", L.COMPACT_BUTTONS, L.COMPACT_BUTTONS_TIP)
 	DependsOn(AddCheckbox("minimalIcons", L.MINIMAL_ICONS, L.MINIMAL_ICONS_TIP), compact, "compactButtons")
+	DependsOn(AddCheckbox("copyButton", L.COPY_BUTTON, L.COPY_BUTTON_TIP), compact, "compactButtons")
 	DependsOn(AddSlider("buttonIdleAlpha", L.BUTTON_IDLE_ALPHA, L.BUTTON_IDLE_ALPHA_TIP, 0, 1, 0.05, FormatPercent), compact, "compactButtons")
 	DependsOn(AddSlider("buttonOffsetX", L.BUTTON_OFFSET_X, L.BUTTON_OFFSET_X_TIP, -100, 100, 1, FormatPixels), compact, "compactButtons")
 	DependsOn(AddSlider("buttonOffsetY", L.BUTTON_OFFSET_Y, L.BUTTON_OFFSET_Y_TIP, -100, 100, 1, FormatPixels), compact, "compactButtons")
