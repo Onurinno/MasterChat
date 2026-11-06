@@ -20,6 +20,9 @@ install_to() {
 	local addons="$1"
 	local target="$addons/ClearChat"
 	mkdir -p "$target/Media"
+	# Intent: Repodan silinen bir dosya (örneğin eski Copy.lua) oyundaki kopyada kalmasın diye
+	# önce ClearChat'in kendi kod ve doku dosyaları temizleniyor. Sadece ClearChat klasörüne dokunuyor.
+	rm -f "$target"/*.lua "$target"/Media/*.tga
 	cp "$ROOT"/*.lua "$ROOT"/LICENSE "$target/"
 	cp "$ROOT"/Media/*.tga "$target/Media/"
 	sed "s/@project-version@/$VERSION/" "$ROOT/ClearChat.toc" > "$target/ClearChat.toc"

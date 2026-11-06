@@ -14,7 +14,7 @@ ns.L = L
 -- Genel
 L.CONFLICT = "%s is enabled. ClearChat styles the default chat window, so it stays off while %s is running. Disable one of them and type /reload."
 L.RESET_DONE = "Settings were reset to their defaults."
-L.SLASH_HELP = "Type /clearchat to open the settings, /clearchat group for chat groups, /clearchat copy to copy chat, /clearchat combatlog to hide or show the Combat Log tab, or /clearchat reset to restore the defaults."
+L.SLASH_HELP = "Type /clearchat to open the settings, /clearchat group for chat groups, /clearchat combatlog to hide or show the Combat Log tab, or /clearchat reset to restore the defaults."
 L.COMBAT_LOG_UNDOCKED = "The Combat Log tab can only be hidden while it is docked to the main chat window."
 L.COMBAT_LOG_HIDDEN = "The Combat Log tab is hidden. Type /clearchat combatlog again to bring it back."
 L.COMBAT_LOG_SHOWN = "The Combat Log tab is visible again."
@@ -23,7 +23,7 @@ L.OPEN_SETTINGS = "Open ClearChat settings"
 -- + butonu
 L.NEW_WINDOW_TOOLTIP_TITLE = "Chat windows"
 L.NEW_WINDOW_TOOLTIP_LEFT = "Left-click: open the chat window menu, then choose Create New Window."
-L.NEW_WINDOW_TOOLTIP_RIGHT = "Right-click: create a chat group, copy chat, and ClearChat quick options."
+L.NEW_WINDOW_TOOLTIP_RIGHT = "Right-click: create a chat group and ClearChat quick options."
 L.TAB_COLORS_MENU = "Tab colors"
 L.TAB_COLORS_RESET = "Reset tab colors"
 
@@ -79,15 +79,15 @@ L.GROUP_SAVE = "Save"
 L.GROUP_ERROR_NAME = "Give the group a name."
 L.GROUP_ERROR_WINDOWS = "Pick at least one window."
 
--- Kopyalama
-L.COPY_CHAT = "Copy chat..."
-L.COPY_TITLE = "Copy chat: %s"
-L.COPY_HINT = "Select text, then press Ctrl+C."
-L.COPY_SELECT_ALL = "Select all"
-L.COPY_HIDDEN_LINE = "(hidden message)"
-L.COPY_BUTTON = "Show the copy button"
-L.COPY_BUTTON_TIP = "Adds a copy button to the corner buttons. It opens the messages of the current chat window as text, so you can copy messages and web links. You can also right-click the + button or type /clearchat copy."
-L.COPY_BUTTON_TOOLTIP = "Copy chat"
+-- Chat içinde kopyalama ve linkler
+L.TEXT_COPY = "Select and copy chat text"
+L.TEXT_COPY_TIP = "Hold the left mouse button on a message and drag to select it. When you let go, the selected text is copied without color codes; paste it anywhere with Ctrl+V."
+L.TEXT_COPIED = "Copied"
+L.URL_LINKS = "Clickable web links"
+L.URL_LINKS_TIP = "Shows web addresses in messages as blue links. Click one to get the address in a small box, ready to copy with Ctrl+C."
+L.LINK_COPY_HINT = "Press Ctrl+C to copy, Esc to close."
+L.HIDE_BOTTOM_ARROW = "Hide the jump-to-newest arrow at the bottom"
+L.HIDE_BOTTOM_ARROW_TIP = "The arrow at the bottom right of the chat only shows while you have scrolled up. At the newest message it stays hidden."
 
 -- Kumanda (gamepad) modu
 L.QUICK_PANEL_HINT = "More options: game menu, Options, AddOns, ClearChat. In gamepad mode ClearChat opens this panel instead of the game's menus, so the gamepad keeps working."

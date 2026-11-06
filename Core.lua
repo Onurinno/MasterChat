@@ -38,11 +38,13 @@ ns.defaults = {
 	showScrollBar = false,
 	styleEditBox = true,
 	arrowHistory = true,
+	textCopy = true,
+	urlLinks = true,
+	hideBottomArrow = true,
 	-- Butonlar
 	hideSocialButton = true,
 	compactButtons = true,
 	minimalIcons = true,
-	copyButton = true,
 	buttonIdleAlpha = 0.25,
 	buttonOffsetX = 0,
 	buttonOffsetY = 0,
@@ -436,8 +438,6 @@ SlashCmdList.CLEARCHAT = function(message)
 	elseif command == "group" then
 		-- Menü fare imlecinin olduğu yerde açılıyor.
 		ns.OpenChatGroupMenu(UIParent)
-	elseif command == "copy" then
-		ns.OpenCopyWindow()
 	else
 		ns.OpenSettings()
 	end

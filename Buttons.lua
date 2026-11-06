@@ -236,10 +236,6 @@ end
 -- görünür; boşluk kalmasın diye en üste konuyorlar.
 local function GetStackOrder()
 	local order = { ChatFrameMenuButton, ChatFrameChannelButton }
-	-- ClearChat'in kendi kopyalama butonu (Copy.lua); kapalıysa sıraya girmiyor ve gizleniyor.
-	if ns.copyButton and ns.db.copyButton then
-		table.insert(order, ns.copyButton)
-	end
 	if not ns.db.hideSocialButton then
 		table.insert(order, QuickJoinToastButton)
 	end
@@ -356,6 +352,38 @@ local function ApplyScrollBars()
 	end)
 end
 
+-- "En alta in" oku
+-- Intent: Chat'in sağ altındaki çift aşağı ok, yukarı kaydırılmışken en yeni mesaja dönmek için
+-- var. En alttayken işe yaramıyor ama Blizzard fare chat'in üstüne gelince onu yine gösteriyor.
+-- En alttayken oku görünmez ebeveyne taşıyoruz, yukarı kaydırılınca geri koyuyoruz. Kaydırma her
+-- değiştiğinde Blizzard SetScrollOffset'i çağırıyor (tekerlek, yeni mesaj, en alta inme);
+-- hooksecurefunc onun arkasından çalışıyor ve Blizzard'ın kaydırmasına karışmıyor. Okun yanıp
+-- sönmesi ve fareyle belirmesi Blizzard'ın kendi kodunda kalıyor.
+local scrollHooked = {}
+
+local function UpdateBottomArrow(frame)
+	local arrow = frame.ScrollToBottomButton
+	if not arrow then
+		return
+	end
+	local atBottom = frame.GetScrollOffset and frame:GetScrollOffset() == 0
+	local hide = ns.active and ns.db.hideBottomArrow and atBottom
+	SetParentIfNeeded(arrow, hide and hiddenParent or frame)
+end
+
+local function ApplyBottomArrows()
+	ns.ForEachChatFrame(function(frame)
+		if not frame.ScrollToBottomButton then
+			return
+		end
+		if not scrollHooked[frame] and frame.SetScrollOffset then
+			scrollHooked[frame] = true
+			hooksecurefunc(frame, "SetScrollOffset", UpdateBottomArrow)
+		end
+		UpdateBottomArrow(frame)
+	end)
+end
+
 local function ApplySocialButton()
 	if not QuickJoinToastButton then
 		return
@@ -399,10 +427,5 @@ function Buttons:Apply()
 	ApplySocialButton()
 	ApplySideColumns(compact)
 	ApplyScrollBars()
-
-	-- Kopyalama butonu sadece köşe dizisinde yaşıyor; dizi kapalıysa ya da ayar kapalıysa gizli.
-	-- Kopyalama yine + menüsünden ve /clearchat copy komutundan açılabiliyor.
-	if ns.copyButton then
-		ns.copyButton:SetShown(compact and ns.db.copyButton)
-	end
+	ApplyBottomArrows()
 end

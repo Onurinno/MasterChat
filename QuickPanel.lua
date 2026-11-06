@@ -111,9 +111,6 @@ local function Layout()
 			end })
 		end
 	end
-	table.insert(actions, { L.COPY_CHAT, function()
-		ns.OpenCopyWindow()
-	end })
 
 	for index, action in ipairs(actions) do
 		local button = GetButton(index)

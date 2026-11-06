@@ -19,7 +19,7 @@ Background.lua
 EditBox.lua
 Buttons.lua
 NewWindow.lua
-Copy.lua
+TextCopy.lua
 QuickPanel.lua
 Timestamps.lua
 Settings.lua

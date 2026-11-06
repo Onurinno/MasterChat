@@ -146,10 +146,6 @@ local function OpenQuickMenu(owner)
 			ns.AddChatGroupEntries(rootDescription)
 			rootDescription:CreateDivider()
 		end
-		rootDescription:CreateButton(L.COPY_CHAT, function()
-			ns.OpenCopyWindow()
-		end)
-		rootDescription:CreateDivider()
 		local function AddToggle(label, key)
 			rootDescription:CreateCheckbox(label, function()
 				return ns.db[key]

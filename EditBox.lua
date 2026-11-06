@@ -91,15 +91,92 @@ local function CreateSkin(editBox)
 end
 
 -- Ok tuşlarıyla mesaj geçmişi
--- Intent: Blizzard'ın yazı kutusu daha önce gönderdiğin son 32 mesajı zaten hatırlıyor, ama
--- onlara geçmek için Alt + Yukarı/Aşağı gerekiyor; düz ok tuşları karakteri döndürüyor.
--- SetAltArrowKeyMode(false) ile ok tuşları yazı kutusuna geçiyor: Yukarı/Aşağı geçmişte
--- geziyor, Sol/Sağ imleci oynatıyor. Bu, kutunun oyun motorundaki bir ayarı; Blizzard'ın Lua
--- verisine yazmadığımız için kirlenme riski yok. Otomatik tamamlama kutusu da aynı ayarı geçici
--- olarak değiştiriyor ve kapanınca bizim değerimize dokunmadan bırakıyor.
+-- Intent: Yazarken Yukarı ok daha önce gönderdiğin mesajı kutuya geri getiriyor, Aşağı ok
+-- daha yenisine dönüyor; en yeniden sonra yazmakta olduğun metin geri geliyor.
+--
+-- Neden geçmişi kendimiz tutuyoruz: Blizzard'ın kutusu gönderilen mesajları AddHistoryLine ile
+-- kaydediyor, ama Midnight'ta düz ok tuşları o kayıtta gezmiyor (ilk denemede bu yüzden
+-- çalışmadı). Bilgisayardaki Chattynator eklentisi de aynı sebeple geçmişi kendisi tutuyor.
+-- Biz de AddHistoryLine'ı izleyip (hooksecurefunc, Blizzard bittikten sonra) gönderilen satırı
+-- kendi listemize ekliyoruz ve ok tuşunda kutuya o satırı yazıyoruz.
+--
+-- Blizzard kaydı "/s Onur" gibi kanal komutuyla tutuyor; kutuya böyle yazınca Blizzard kanalı
+-- Say yapıp kutuda sadece "Onur" bırakıyor, yani mesaj aynı kanala gidiyor.
+--
+-- Güvenlik: Kutuya eklenti kodundan yazmak Midnight'ın "chat kilidi" sırasında (gizli mesaj
+-- kuralları devredeyken) Blizzard'ın gönderme koduna karışabilir; o sırada ok tuşuna dokunmuyoruz.
+-- /cast gibi "güvenli komutlar" geçmişe alınmıyor; onları eklenti kodundan kutuya yazmak, o komutun
+-- çalışmasını engelleyebilir.
+-- SetAltArrowKeyMode(false): Ok tuşları karakteri döndürmek yerine yazı kutusuna gidiyor.
+local HISTORY_LIMIT = 50
+
+local history = {}
+local historyIndex = 1
+local draftText
+local hookedBoxes = {}
 local arrowsChanged = {}
 
+local function IsChatLocked()
+	return C_ChatInfo and C_ChatInfo.InChatMessagingLockdown and C_ChatInfo.InChatMessagingLockdown()
+end
+
+local function ResetHistoryPosition()
+	historyIndex = #history + 1
+	draftText = nil
+end
+
+local function OnHistoryLineAdded(_, text)
+	if type(text) ~= "string" or (issecretvalue and issecretvalue(text)) or text == "" then
+		return
+	end
+	local command = text:match("^(/%S+)")
+	if command and IsSecureCmd and IsSecureCmd(command) then
+		return
+	end
+	if history[#history] ~= text then
+		table.insert(history, text)
+		if #history > HISTORY_LIMIT then
+			table.remove(history, 1)
+		end
+	end
+	ResetHistoryPosition()
+end
+
+local function IsAutoCompleteOpenFor(editBox)
+	return AutoCompleteBox and AutoCompleteBox:IsShown() and AutoCompleteBox.parent == editBox
+end
+
+local function OnHistoryKey(editBox, key)
+	if key ~= "UP" and key ~= "DOWN" then
+		return
+	end
+	if not (ns.active and ns.db.arrowHistory) or #history == 0 or IsChatLocked() or IsAutoCompleteOpenFor(editBox) then
+		return
+	end
+	if key == "UP" then
+		if historyIndex > #history then
+			draftText = editBox:GetText()
+		end
+		historyIndex = math.max(1, historyIndex - 1)
+		editBox:SetText(history[historyIndex])
+	elseif historyIndex <= #history then
+		historyIndex = historyIndex + 1
+		if historyIndex > #history then
+			editBox:SetText(draftText or "")
+			draftText = nil
+		else
+			editBox:SetText(history[historyIndex])
+		end
+	end
+end
+
 local function ApplyArrowHistory(editBox)
+	if not hookedBoxes[editBox] then
+		hookedBoxes[editBox] = true
+		hooksecurefunc(editBox, "AddHistoryLine", OnHistoryLineAdded)
+		editBox:HookScript("OnKeyDown", OnHistoryKey)
+		editBox:HookScript("OnEditFocusLost", ResetHistoryPosition)
+	end
 	if ns.db.arrowHistory then
 		editBox:SetAltArrowKeyMode(false)
 		arrowsChanged[editBox] = true
