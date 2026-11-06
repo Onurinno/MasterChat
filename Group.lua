@@ -159,6 +159,11 @@ function ns.AddChatGroupEntries(description)
 end
 
 function ns.OpenChatGroupMenu(owner)
+	-- Kumanda modunda Blizzard menüsü yerine ClearChat'in kendi paneli (QuickPanel.lua).
+	if ns.IsGamepadUI() then
+		ns.OpenQuickPanel(owner)
+		return
+	end
 	MenuUtil.CreateContextMenu(owner, function(_, rootDescription)
 		rootDescription:CreateTitle(L.CHAT_GROUP_MENU)
 		ns.AddChatGroupEntries(rootDescription)

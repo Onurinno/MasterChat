@@ -196,7 +196,12 @@ end
 local function OnPostClick(self, mouseButton)
 	if mouseButton == "RightButton" then
 		GameTooltip:Hide()
-		OpenQuickMenu(self)
+		-- Kumanda modunda Blizzard menüsü yerine ClearChat'in kendi paneli (QuickPanel.lua).
+		if ns.IsGamepadUI() then
+			ns.OpenQuickPanel(self)
+		else
+			OpenQuickMenu(self)
+		end
 	end
 end
 

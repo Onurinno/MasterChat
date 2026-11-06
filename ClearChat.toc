@@ -20,5 +20,6 @@ EditBox.lua
 Buttons.lua
 NewWindow.lua
 Copy.lua
+QuickPanel.lua
 Timestamps.lua
 Settings.lua

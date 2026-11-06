@@ -405,6 +405,12 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1)
 end)
 
 function ns.OpenSettings()
+	-- Kumanda modunda ayar paneli eklenti kodundan açılmıyor (neden: QuickPanel.lua); oyuncuya
+	-- panelin yolunu söylüyoruz, paneli kendisi Blizzard'ın menüsünden açıyor.
+	if ns.IsGamepadUI() then
+		ns.Print(L.SETTINGS_GAMEPAD_HINT)
+		return
+	end
 	if ns.settingsCategory then
 		Settings.OpenToCategory(ns.settingsCategory:GetID())
 	end

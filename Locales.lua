@@ -89,6 +89,11 @@ L.COPY_BUTTON = "Show the copy button"
 L.COPY_BUTTON_TIP = "Adds a copy button to the corner buttons. It opens the messages of the current chat window as text, so you can copy messages and web links. You can also right-click the + button or type /clearchat copy."
 L.COPY_BUTTON_TOOLTIP = "Copy chat"
 
+-- Kumanda (gamepad) modu
+L.QUICK_PANEL_HINT = "More options: game menu, Options, AddOns, ClearChat. In gamepad mode ClearChat opens this panel instead of the game's menus, so the gamepad keeps working."
+L.GROUP_EDIT_NAMED = "Edit group: %s"
+L.SETTINGS_GAMEPAD_HINT = "In gamepad mode, open the ClearChat settings from the game menu: Options, AddOns, ClearChat. Right-click the + button for quick options."
+
 -- Sekme renkleri
 L.COLOR_GENERAL = "General"
 L.COLOR_COMBAT = "Combat Log"
