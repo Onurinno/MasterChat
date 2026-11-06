@@ -38,11 +38,11 @@ The + button does not create the window by itself on purpose. If addon code star
 
 1. Download the latest zip from the [Releases](https://github.com/Onurinno/ClearChat/releases) page.
 2. Extract it into `World of Warcraft/_retail_/Interface/AddOns/`, so that the folder is named `ClearChat`.
-3. Restart the game or type `/reload`.
+3. Restart the game or type `/reload`. For WoW Forever, use its own folder: `World of Warcraft/_forever_/Interface/AddOns/`.
 
 ## Compatibility
 
-- Requires the retail client (Midnight, patch 12.1.5 or later).
+- Works in the retail client (Midnight, patch 12.1.5 or later) and in WoW Forever (1.60). WoW Forever has no social button, so that option is not shown there.
 - ClearChat turns itself off when **Chattynator** is enabled, because both addons move the same chat buttons. Use one of them.
 - Other addons that also hide the Combat Log tab or move the chat buttons can conflict. Turn the matching option off in one of the two addons.
 

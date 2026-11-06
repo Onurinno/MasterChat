@@ -154,7 +154,17 @@ function ns:CreateSettings()
 	AddCheckbox("arrowHistory", L.ARROW_HISTORY, L.ARROW_HISTORY_TIP)
 
 	AddHeader(L.SECTION_BUTTONS)
-	AddCheckbox("hideSocialButton", L.HIDE_SOCIAL, L.HIDE_SOCIAL_TIP)
+	-- Intent: Sosyal buton (arkadaş ve hızlı katılım) sadece normal oyunda (retail) var; WoW Forever'da
+	-- Blizzard o butonu hiç yüklemiyor. İşe yaramayacak seçeneği göstermemek için panel açılırken
+	-- butonun gerçekten var olup olmadığına bakılıyor. Oyun türü numarasına (WOW_PROJECT_ID)
+	-- bakmıyoruz: Forever'ın kaynağında kendine ait bir numara tanımlı değil. Kodun geri kalanı
+	-- butonun yokluğuna zaten dayanıklı.
+	local social = AddCheckbox("hideSocialButton", L.HIDE_SOCIAL, L.HIDE_SOCIAL_TIP)
+	if social and social.AddShownPredicate then
+		social:AddShownPredicate(function()
+			return QuickJoinToastButton ~= nil
+		end)
+	end
 	local compact = AddCheckbox("compactButtons", L.COMPACT_BUTTONS, L.COMPACT_BUTTONS_TIP)
 	DependsOn(AddCheckbox("minimalIcons", L.MINIMAL_ICONS, L.MINIMAL_ICONS_TIP), compact, "compactButtons")
 	DependsOn(AddCheckbox("copyButton", L.COPY_BUTTON, L.COPY_BUTTON_TIP), compact, "compactButtons")
