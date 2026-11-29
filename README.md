@@ -27,12 +27,14 @@ Master ClearChat does not replace the chat. It restyles Blizzard's own chat fram
 - **Minimal icons:** the corner buttons lose their dark round backgrounds and show only their icons. The social button shows the number of online friends next to its icon.
 - **Hide the social button:** removes the friends and quick join button completely.
 - **Timestamps:** off by default. Pick a format in the settings, including a gray `01:41:37 |` style.
+- **Controller (WoW Forever):** while you type, the game's own controller controls apply (LB / RB switch tabs and group dots, A sends, B closes). The Master ClearChat menu and the chat group window work with the D-pad, A and B. Two key bindings (hide or show the chat, Master ClearChat menu) are under Options, Key Bindings, AddOns. With Master Controller, every chat action is under Tools, Master ClearChat. In controller mode the game keeps the input box open after sending until B or Esc; set Options, Social, Chat Style to Classic to close it after every message.
 
 ## Usage
 
 - `/mcc` (or the long `/masterclearchat`) opens the settings. You can also find them under Options, AddOns, Master ClearChat.
 - `/mcc hide` hides or shows the chat.
 - `/mcc group` creates, edits or deletes chat groups.
+- `/mcc menu` opens the quick menu (also usable with the controller).
 - `/mcc combatlog` hides or shows the Combat Log tab.
 - `/mcc reset` restores the defaults.
 

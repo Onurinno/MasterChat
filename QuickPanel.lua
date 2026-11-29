@@ -14,12 +14,9 @@ local L = ns.L
 -- paneli açıyor. Bu panel MasterChat'in kendi penceresi, Blizzard'ın kumanda sistemine kayıtlı değil
 -- ve tuş takımına dokunmuyor. Normal oyunda (retail) kumanda katmanı olmadığı için orada her şey
 -- eskisi gibi Blizzard menüleriyle çalışıyor.
-
-function ns.IsGamepadUI()
-	return type(InputUtil) == "table"
-		and type(InputUtil.IsGamepadUIEnabled) == "function"
-		and InputUtil.IsGamepadUIEnabled() == true
-end
+--
+-- Kumandayla kullanım (Controller.lua): D-pad satır seçiyor, A çalıştırıyor, B kapatıyor. Panel
+-- tuş atama menüsünden ya da Master Controller'dan "Master ClearChat menu" eylemiyle de açılıyor.
 
 local WIDTH = 260
 local PADDING = 14
@@ -27,6 +24,7 @@ local BUTTON_HEIGHT = 22
 local ROW_GAP = 4
 local CHECK_SIZE = 24
 local BACKGROUND_COLOR = { 0.05, 0.06, 0.08, 0.95 }
+local TIP_COLOR = { 1, 0.82, 0.25 }
 
 -- Panelden tek tıkla açılıp kapatılabilen ayarlar; geri kalanı Blizzard'ın Ayarlar menüsünde.
 local TOGGLES = {
@@ -64,6 +62,18 @@ local function GetCheck(index)
 	return check
 end
 
+-- Kumanda gezinmesinin sırası: önce düğmeler, sonra işaret kutuları (ekrandaki sırayla).
+local function GetNavigationItems()
+	local items = {}
+	for _, button in ipairs(buttons) do
+		table.insert(items, button)
+	end
+	for _, check in ipairs(checks) do
+		table.insert(items, check)
+	end
+	return items
+end
+
 local function CreatePanel()
 	panel = CreateFrame("Frame", "MasterChatQuickPanel", UIParent)
 	panel:SetWidth(WIDTH)
@@ -89,11 +99,18 @@ local function CreatePanel()
 	local close = CreateFrame("Button", nil, panel, "UIPanelCloseButton")
 	close:SetPoint("TOPRIGHT", -4, -4)
 
+	-- Kumanda modunda imleç yazı kutusunda kalıyorsa çözümü (Controller.lua, chat stili ipucu).
+	panel.tip = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	panel.tip:SetWidth(WIDTH - 2 * PADDING)
+	panel.tip:SetJustifyH("LEFT")
+	panel.tip:SetTextColor(TIP_COLOR[1], TIP_COLOR[2], TIP_COLOR[3])
+	panel.tip:SetText(L.CHAT_STYLE_TIP)
+
 	panel.hint = panel:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 	panel.hint:SetWidth(WIDTH - 2 * PADDING)
 	panel.hint:SetJustifyH("LEFT")
-	panel.hint:SetText(L.QUICK_PANEL_HINT)
 
+	panel.nav = ns.AttachPadNavigation(panel, GetNavigationItems)
 	panel:Hide()
 end
 
@@ -101,6 +118,10 @@ end
 local function Layout()
 	local y = -40
 	local actions = {}
+	-- Chat'i gizle / göster en üstte: kumandayla en sık kullanılan iş.
+	table.insert(actions, { ns.IsChatHidden() and L.SHOW_CHAT or L.HIDE_CHAT, function()
+		ns.ToggleChatHidden()
+	end })
 	if ns.db.modernTabs then
 		table.insert(actions, { L.GROUP_CREATE, function()
 			ns.OpenGroupDialog()
@@ -142,6 +163,20 @@ local function Layout()
 	end
 
 	y = y - 8
+	if ns.ShouldSuggestClassicStyle() then
+		panel.tip:ClearAllPoints()
+		panel.tip:SetPoint("TOPLEFT", PADDING, y)
+		panel.tip:Show()
+		y = y - panel.tip:GetStringHeight() - 8
+	else
+		panel.tip:Hide()
+	end
+
+	local hint = L.QUICK_PANEL_HINT
+	if ns.IsPadNavigationOn() then
+		hint = L.PAD_HINT .. "\n" .. hint
+	end
+	panel.hint:SetText(hint)
 	panel.hint:ClearAllPoints()
 	panel.hint:SetPoint("TOPLEFT", PADDING, y)
 	panel:SetHeight(-y + panel.hint:GetStringHeight() + PADDING)
@@ -150,17 +185,43 @@ local function Layout()
 	ns.SetPiecesColor(panel.edge, neutral[1], neutral[2], neutral[3], 0.6)
 end
 
--- owner verilirse panel onun hemen üstünde açılıyor (+ butonu gibi); yoksa ekranın ortasında.
+-- Intent: Panel bir sahibin (+ butonu) hemen üstünde açılıyor. Sahip verilmezse (tuş atamasıyla
+-- açıldı) + butonu görünüyorsa onun üstünde, yoksa ekranın ortasında.
+local function FindOwner(owner)
+	if owner and owner ~= UIParent and owner.IsVisible and owner:IsVisible() then
+		return owner
+	end
+	local plus = _G.MasterChatNewWindowButton
+	if owner == nil and plus and plus:IsVisible() then
+		return plus
+	end
+	return nil
+end
+
 function ns.OpenQuickPanel(owner)
 	if not panel then
 		CreatePanel()
 	end
 	Layout()
 	panel:ClearAllPoints()
-	if owner and owner ~= UIParent and owner.IsVisible and owner:IsVisible() then
-		panel:SetPoint("BOTTOMLEFT", owner, "TOPLEFT", 0, 6)
+	local anchor = FindOwner(owner)
+	if anchor then
+		panel:SetPoint("BOTTOMLEFT", anchor, "TOPLEFT", 0, 6)
 	else
 		panel:SetPoint("CENTER")
 	end
-	panel:Show()
+	if panel:IsShown() then
+		-- Zaten açıksa OnShow yeniden gelmiyor; gezinmeyi yeni düzene göre baştan kur.
+		panel.nav:Start()
+	else
+		panel:Show()
+	end
+end
+
+function ns.ToggleQuickPanel(owner)
+	if panel and panel:IsShown() then
+		panel:Hide()
+	else
+		ns.OpenQuickPanel(owner)
+	end
 end

@@ -6,6 +6,9 @@ local L = ns.L
 -- pencereler oyunun her yerinde ortak kullanılıyor ve eklenti kodundan açılınca başka Blizzard
 -- pencerelerini de kirletebiliyor (+ butonu için yaptığımız araştırma). Kendi küçük penceremiz
 -- sadece MasterChat'in verisine yazıyor.
+--
+-- Kumandayla kullanım (Controller.lua): D-pad satır seçiyor, A işaret kutusunu açıp kapatıyor ya
+-- da düğmeye basıyor, ad kutusunda A yazmaya başlatıyor, B pencereyi kapatıyor.
 
 local WIDTH = 300
 local PADDING = 16
@@ -75,6 +78,27 @@ local function Delete()
 		ns.DeleteGroup(editingIndex)
 	end
 	dialog:Hide()
+end
+
+-- Kumanda gezinmesinin sırası: ad kutusu, pencereler, sonra alttaki düğmeler soldan sağa.
+local function GetNavigationItems()
+	local items = { dialog.nameBox }
+	for _, row in ipairs(rows) do
+		table.insert(items, row)
+	end
+	table.insert(items, dialog.deleteButton)
+	table.insert(items, dialog.cancelButton)
+	table.insert(items, dialog.saveButton)
+	return items
+end
+
+-- Intent: Ad hazır geldiği için ("Group 1") seçim ilk pencereden başlıyor; kumandacı önce
+-- pencereleri işaretleyip "Create"e iniyor. Gruplanacak pencere yoksa ad kutusundan.
+local function GetInitialIndex()
+	if rows[1] and rows[1]:IsShown() then
+		return 2
+	end
+	return 1
 end
 
 local function CreateButton(text, onClick)
@@ -150,13 +174,19 @@ local function CreateDialog()
 
 	dialog.saveButton = CreateButton(L.GROUP_SAVE, Save)
 	dialog.saveButton:SetPoint("BOTTOMRIGHT", -PADDING, 14)
-	local cancel = CreateButton(CANCEL, function()
+	dialog.cancelButton = CreateButton(CANCEL, function()
 		dialog:Hide()
 	end)
-	cancel:SetPoint("RIGHT", dialog.saveButton, "LEFT", -6, 0)
+	dialog.cancelButton:SetPoint("RIGHT", dialog.saveButton, "LEFT", -6, 0)
 	dialog.deleteButton = CreateButton(L.GROUP_DELETE, Delete)
 	dialog.deleteButton:SetPoint("BOTTOMLEFT", PADDING, 14)
 
+	-- Kumanda tuşlarının kısa açıklaması, başlığın sağında. Sadece kumanda gezinmesi açıkken.
+	dialog.padHint = dialog:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+	dialog.padHint:SetPoint("TOPRIGHT", -30, -16)
+	dialog.padHint:SetText(L.PAD_HINT_SHORT)
+
+	dialog.nav = ns.AttachPadNavigation(dialog, GetNavigationItems, GetInitialIndex)
 	dialog:Hide()
 end
 
@@ -198,7 +228,20 @@ function ns.OpenGroupDialog(index)
 	-- Yeni grupta "Group 1" gibi bir ad hazır geliyor ve seçili duruyor; yazmaya başlayınca değişiyor.
 	local name = group and group.name or L.GROUP_DEFAULT_NAME:format(#ns.db.groups + 1)
 	dialog.nameBox:SetText(name)
-	dialog:Show()
-	dialog.nameBox:SetFocus()
-	dialog.nameBox:HighlightText()
+
+	-- Intent: Kumanda modunda ad kutusu kendiliğinden yazmaya açılmıyor; kutu klavyeyi tutarsa
+	-- kumandacı önce ondan çıkmak zorunda kalırdı. Ad hazır; değiştirmek isteyen ad kutusuna gelip
+	-- A'ya basıyor.
+	local padNavigation = ns.IsPadNavigationOn()
+	dialog.padHint:SetShown(padNavigation)
+	if dialog:IsShown() then
+		-- Zaten açıksa OnShow yeniden gelmiyor; gezinmeyi yeni satırlara göre baştan kur.
+		dialog.nav:Start()
+	else
+		dialog:Show()
+	end
+	if not padNavigation then
+		dialog.nameBox:SetFocus()
+		dialog.nameBox:HighlightText()
+	end
 end

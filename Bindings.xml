@@ -1,0 +1,15 @@
+<Bindings>
+	<!--
+		Oyunun tuş atama menüsünde (Options > Key Bindings > AddOns) "Master ClearChat" başlığı.
+		Intent: Chat'i gizleyip göstermek ve Master ClearChat menüsünü açmak bir tuşa ya da
+		kumandanın bir düğmesine konabilsin. Master Controller da bu satırları kendi
+		"Eklentiler" sayfasında listeliyor. Gövdeler sadece Master ClearChat'in kendi işini
+		yapıyor (Controller.lua, MasterClearChat tablosu); oyunun hiçbir penceresine dokunmuyor.
+	-->
+	<Binding name="MASTERCLEARCHAT_TOGGLECHAT" header="MASTERCLEARCHAT" category="ADDONS">
+		MasterClearChat.ToggleChat()
+	</Binding>
+	<Binding name="MASTERCLEARCHAT_MENU" category="ADDONS">
+		MasterClearChat.ToggleMenu()
+	</Binding>
+</Bindings>

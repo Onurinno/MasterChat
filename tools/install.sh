@@ -22,8 +22,10 @@ install_to() {
 	mkdir -p "$target/Media"
 	# Intent: Repodan silinen bir dosya (örneğin eski Copy.lua) oyundaki kopyada kalmasın diye
 	# önce MasterChat'in kendi kod ve doku dosyaları temizleniyor. Sadece MasterChat klasörüne dokunuyor.
-	rm -f "$target"/*.lua "$target"/Media/*.tga
-	cp "$ROOT"/*.lua "$ROOT"/LICENSE "$target/"
+	rm -f "$target"/*.lua "$target"/*.xml "$target"/Media/*.tga
+	# Bindings.xml: oyunun tuş atama menüsündeki "Master ClearChat" satırları; oyun onu klasörden
+	# kendisi okuyor, TOC'ta listelenmiyor.
+	cp "$ROOT"/*.lua "$ROOT"/Bindings.xml "$ROOT"/LICENSE "$target/"
 	cp "$ROOT"/Media/*.tga "$target/Media/"
 	sed "s/@project-version@/$VERSION/" "$ROOT/MasterChat.toc" > "$target/MasterChat.toc"
 	echo "Installed to $target"

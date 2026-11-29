@@ -54,6 +54,10 @@ ns.defaults = {
 	-- Zaman damgası
 	showTimestamps = false,
 	timestampFormat = "hms_styled",
+	-- Kumanda (Controller.lua)
+	controllerNavigation = true,
+	-- Ayar değil, hatırlatma: kumanda modundaki chat stili ipucu girişte bir kez yazıldı mı.
+	chatStyleTipShown = false,
 }
 
 ns.modules = {}
@@ -468,6 +472,9 @@ SlashCmdList.MASTERCHAT = function(message)
 	elseif command == "group" then
 		-- Menü fare imlecinin olduğu yerde açılıyor.
 		ns.OpenChatGroupMenu(UIParent)
+	elseif command == "menu" then
+		-- Master ClearChat'in kendi hızlı paneli; kumandayla da kullanılıyor (QuickPanel.lua).
+		MasterClearChat.ToggleMenu()
 	else
 		ns.OpenSettings()
 	end

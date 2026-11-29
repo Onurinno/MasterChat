@@ -14,7 +14,7 @@ ns.L = L
 -- Genel
 L.CONFLICT = "%s is enabled. Master ClearChat styles the default chat window, so it stays off while %s is running. Disable one of them and type /reload."
 L.RESET_DONE = "Settings were reset to their defaults."
-L.SLASH_HELP = "Type /mcc to open the settings, /mcc hide to hide or show the chat, /mcc group for chat groups, /mcc combatlog to hide or show the Combat Log tab, or /mcc reset to restore the defaults."
+L.SLASH_HELP = "Type /mcc to open the settings, /mcc hide to hide or show the chat, /mcc group for chat groups, /mcc menu for the quick menu, /mcc combatlog to hide or show the Combat Log tab, or /mcc reset to restore the defaults."
 L.COMBAT_LOG_UNDOCKED = "The Combat Log tab can only be hidden while it is docked to the main chat window."
 L.COMBAT_LOG_HIDDEN = "The Combat Log tab is hidden. Type /mcc combatlog again to bring it back."
 L.COMBAT_LOG_SHOWN = "The Combat Log tab is visible again."
@@ -33,6 +33,7 @@ L.SECTION_TAB_COLORS = "Tab colors"
 L.SECTION_WINDOW = "Chat window"
 L.SECTION_BUTTONS = "Buttons"
 L.SECTION_TIMESTAMPS = "Timestamps"
+L.SECTION_CONTROLLER = "Controller"
 
 -- Sekmeler
 L.HIDE_COMBAT_LOG = "Hide the Combat Log tab"
@@ -106,6 +107,27 @@ L.SHOW_CHAT = "Show chat"
 L.QUICK_PANEL_HINT = "More options: game menu, Options, AddOns, Master ClearChat. In gamepad mode Master ClearChat opens this panel instead of the game's menus, so the gamepad keeps working."
 L.GROUP_EDIT_NAMED = "Edit group: %s"
 L.SETTINGS_GAMEPAD_HINT = "In gamepad mode, open the Master ClearChat settings from the game menu: Options, AddOns, Master ClearChat. Right-click the + button for quick options."
+
+-- Kumanda desteği (Controller.lua)
+L.CONTROLLER_NAVIGATION = "Use Master ClearChat windows with the controller"
+L.CONTROLLER_NAVIGATION_TIP = "In WoW Forever's controller mode, the Master ClearChat menu and the chat group window work with the controller: D-pad to move, A to choose, B to close. While the chat is open for typing, the game's own controls apply: LB and RB switch tabs and group dots, A sends, B closes.\n\nTo put chat actions on a button: Options, Key Bindings, AddOns, Master ClearChat. With Master Controller, open its action list and look under Tools, Master ClearChat."
+L.PAD_HINT = "D-pad: move   A: choose   B: close"
+L.PAD_HINT_SHORT = "A: choose   B: close"
+L.CHAT_STYLE_TIP = "Controller mode tip: the game keeps the input box open after you send a message until you press B or Esc. To close it after every message, open the game menu, Options, Social, and set Chat Style to Classic."
+
+-- Master Controller'ın eylem listesi (Araçlar > Master ClearChat)
+L.MC_OPEN_CHAT = "Type in chat"
+L.MC_REPLY = "Reply to the last whisper"
+L.MC_PAGE_UP = "Scroll chat up"
+L.MC_PAGE_DOWN = "Scroll chat down"
+L.MC_NEWEST = "Jump to the newest message"
+L.MC_TOGGLE_CHAT = "Hide or show the chat"
+L.MC_MENU = "Master ClearChat menu"
+
+-- Oyunun tuş atama menüsü (Bindings.xml). Oyun bu adları global olarak arıyor.
+BINDING_HEADER_MASTERCLEARCHAT = "Master ClearChat"
+BINDING_NAME_MASTERCLEARCHAT_TOGGLECHAT = L.MC_TOGGLE_CHAT
+BINDING_NAME_MASTERCLEARCHAT_MENU = L.MC_MENU
 
 -- Sekme renkleri
 L.COLOR_GENERAL = "General"

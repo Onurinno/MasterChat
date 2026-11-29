@@ -191,6 +191,15 @@ function ns:CreateSettings()
 	local timestamps = AddCheckbox("showTimestamps", L.SHOW_TIMESTAMPS, L.SHOW_TIMESTAMPS_TIP)
 	DependsOn(AddDropdown("timestampFormat", L.TIMESTAMP_FORMAT, L.TIMESTAMP_FORMAT_TIP, GetTimestampOptions), timestamps, "showTimestamps")
 
+	-- Intent: Kumanda gezinmesi sadece WoW Forever'ın kumanda modunda var (Controller.lua).
+	-- Normal oyunda (retail) bu kumanda katmanı (InputUtil) yok; işe yaramayacak bölümü hiç
+	-- kurmuyoruz. Açıklaması tuş atama yolunu ve Master Controller'daki yerini de söylüyor;
+	-- kumandacı bunu başka bir yerden bulamazdı.
+	if type(InputUtil) == "table" and type(InputUtil.IsGamepadUIEnabled) == "function" then
+		AddHeader(L.SECTION_CONTROLLER)
+		AddCheckbox("controllerNavigation", L.CONTROLLER_NAVIGATION, L.CONTROLLER_NAVIGATION_TIP)
+	end
+
 	Settings.RegisterAddOnCategory(category)
 	ns.settingsCategory = category
 end

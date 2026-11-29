@@ -35,6 +35,10 @@ function ns.IsChatHidden()
 end
 
 function ns.ToggleChatHidden()
+	-- Çakışan eklenti yüzünden kapalıysak (Core.lua) tuş atamasından gelen basış bir şey yapmasın.
+	if not ns.active then
+		return
+	end
 	ns:Set("chatHidden", not ns.db.chatHidden)
 end
 
@@ -238,10 +242,11 @@ local function PlaceButton()
 	button:Show()
 end
 
-function HideChat:Init()
-	-- Buttons.lua'nın Apply'ı bundan sonra çalışıyor ve butonu köşe dizisine koyabiliyor.
-	CreateButton()
-end
+-- Intent: Buton dosya yüklenirken oluşturuluyor, girişte değil. Master Controller tuşları girişte
+-- bağlarken "chat'i gizle" eylemini bu butona adıyla (MasterChatHideButton) bağlıyor ve bu, bizim
+-- giriş kurulumumuzdan önce olabiliyor; buton o an yoksa tuş boşa düşerdi (Controller.lua).
+-- Buttons.lua'nın Apply'ı girişte çalışıyor ve butonu köşe dizisine koyabiliyor.
+CreateButton()
 
 function HideChat:Apply()
 	local hidden = ns.IsChatHidden()

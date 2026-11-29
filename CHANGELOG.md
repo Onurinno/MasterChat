@@ -18,3 +18,10 @@ First public version.
 - Hide the Combat Log tab
 - Timestamps in several formats
 - Works in retail (Midnight) and WoW Forever
+
+### Controller (WoW Forever)
+- The Master ClearChat menu and the chat group window work with the controller: D-pad to move, A to choose, B to close
+- New key bindings under Options, Key Bindings, AddOns, Master ClearChat: hide or show the chat, open the Master ClearChat menu
+- Master Controller: every chat action in one place under Tools, Master ClearChat (type in chat, reply, scroll up and down, jump to the newest message, hide the chat, Master ClearChat menu)
+- Controller mode tip: the game keeps the input box open after sending until you press B or Esc. Setting Chat Style to Classic (Options, Social) closes it after every message; Master ClearChat tells you this once
+- `/mcc menu` opens the quick menu

@@ -43,10 +43,18 @@ Master ClearChat does not replace your chat. It restyles Blizzard's own chat win
 - **Compact corner buttons** with minimal icons that fade until you hover them
 - Optional **hidden scroll bar** and a jump-to-newest arrow that only shows when you scrolled up
 
+### Controller (WoW Forever)
+- While you type, the game's own controller controls work as usual: **LB / RB** switch tabs and group dots, **A** sends, **B** closes
+- The **Master ClearChat menu** and the **chat group window** work with the controller: D-pad to move, A to choose, B to close
+- **Key bindings** under Options, Key Bindings, AddOns, Master ClearChat: hide or show the chat, open the Master ClearChat menu
+- **Master Controller** users find every chat action under **Tools, Master ClearChat**: type in chat, reply, scroll up and down, jump to the newest message, hide the chat and the Master ClearChat menu
+- Tip: in controller mode the game keeps the input box open after you send, until you press B or Esc. To close it after every message, set **Options, Social, Chat Style** to **Classic**
+
 ## Usage
 - `/mcc` or `/masterclearchat` opens the settings (also under Options, AddOns, Master ClearChat)
 - `/mcc hide` hides or shows the chat
 - `/mcc group` creates, edits or deletes chat groups
+- `/mcc menu` opens the quick menu
 - `/mcc combatlog` hides or shows the Combat Log tab
 - `/mcc reset` restores the defaults
 
