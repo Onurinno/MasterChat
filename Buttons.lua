@@ -406,7 +406,7 @@ function Buttons:Init()
 	-- Intent: Kutu GeneralDockManager'a bağlı. ChatFrame1'e bağlasaydık başka bir sekme
 	-- seçildiğinde ChatFrame1 gizlenir ve butonlar da kaybolurdu. GeneralDockManager hep görünür
 	-- ve Blizzard tam ekran pencerelerde onu chat ile birlikte taşıyor.
-	holder = CreateFrame("Frame", "ClearChatButtonHolder", GeneralDockManager)
+	holder = CreateFrame("Frame", "MasterChatButtonHolder", GeneralDockManager)
 	holder:SetFrameStrata("MEDIUM")
 	holder:SetSize(32, 32)
 	holder:SetAlpha(ns.db.buttonIdleAlpha)

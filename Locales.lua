@@ -12,18 +12,18 @@ local L = setmetatable({}, {
 ns.L = L
 
 -- Genel
-L.CONFLICT = "%s is enabled. ClearChat styles the default chat window, so it stays off while %s is running. Disable one of them and type /reload."
+L.CONFLICT = "%s is enabled. Master Chat styles the default chat window, so it stays off while %s is running. Disable one of them and type /reload."
 L.RESET_DONE = "Settings were reset to their defaults."
-L.SLASH_HELP = "Type /clearchat to open the settings, /clearchat hide to hide or show the chat, /clearchat group for chat groups, /clearchat combatlog to hide or show the Combat Log tab, or /clearchat reset to restore the defaults."
+L.SLASH_HELP = "Type /masterchat to open the settings, /masterchat hide to hide or show the chat, /masterchat group for chat groups, /masterchat combatlog to hide or show the Combat Log tab, or /masterchat reset to restore the defaults."
 L.COMBAT_LOG_UNDOCKED = "The Combat Log tab can only be hidden while it is docked to the main chat window."
-L.COMBAT_LOG_HIDDEN = "The Combat Log tab is hidden. Type /clearchat combatlog again to bring it back."
+L.COMBAT_LOG_HIDDEN = "The Combat Log tab is hidden. Type /masterchat combatlog again to bring it back."
 L.COMBAT_LOG_SHOWN = "The Combat Log tab is visible again."
-L.OPEN_SETTINGS = "Open ClearChat settings"
+L.OPEN_SETTINGS = "Open Master Chat settings"
 
 -- + butonu
 L.NEW_WINDOW_TOOLTIP_TITLE = "Chat windows"
 L.NEW_WINDOW_TOOLTIP_LEFT = "Left-click: open the chat window menu, then choose Create New Window."
-L.NEW_WINDOW_TOOLTIP_RIGHT = "Right-click: create a chat group and ClearChat quick options."
+L.NEW_WINDOW_TOOLTIP_RIGHT = "Right-click: create a chat group and Master Chat quick options."
 L.TAB_COLORS_MENU = "Tab colors"
 L.TAB_COLORS_RESET = "Reset tab colors"
 
@@ -36,9 +36,9 @@ L.SECTION_TIMESTAMPS = "Timestamps"
 
 -- Sekmeler
 L.HIDE_COMBAT_LOG = "Hide the Combat Log tab"
-L.HIDE_COMBAT_LOG_TIP = "Removes the Combat Log tab from the tab row. The log keeps recording in the background; turn this off to get the tab back. You can also toggle it by right-clicking the + button or by typing /clearchat combatlog."
+L.HIDE_COMBAT_LOG_TIP = "Removes the Combat Log tab from the tab row. The log keeps recording in the background; turn this off to get the tab back. You can also toggle it by right-clicking the + button or by typing /masterchat combatlog."
 L.MODERN_TABS = "Modern tabs"
-L.MODERN_TABS_TIP = "Replaces the game's tab art with ClearChat's see-through tabs. Turn this off to get the original Blizzard tabs back."
+L.MODERN_TABS_TIP = "Replaces the game's tab art with Master Chat's see-through tabs. Turn this off to get the original Blizzard tabs back."
 L.TAB_STYLE = "Tab style"
 L.TAB_STYLE_TIP = "Underline: no box, a colored line under the selected tab. Capsule: rounded glass tabs. Rounded box: tabs with softly rounded corners."
 L.TAB_STYLE_CAPSULE = "Capsule"
@@ -53,7 +53,7 @@ L.FIT_TABS_TIP = "Makes each tab only as wide as its name. If the tabs would not
 L.ALWAYS_SHOW_TABS = "Always show tabs"
 L.ALWAYS_SHOW_TABS_TIP = "Keeps the tabs fully visible instead of fading them out when the mouse leaves the chat."
 L.NEW_WINDOW_BUTTON = "Show the + button"
-L.NEW_WINDOW_BUTTON_TIP = "Adds a + button after the last tab. Left-click opens the chat window menu with Create New Window. Right-click opens ClearChat's quick options."
+L.NEW_WINDOW_BUTTON_TIP = "Adds a + button after the last tab. Left-click opens the chat window menu with Create New Window. Right-click opens Master Chat's quick options."
 
 -- Chat grupları
 L.CHAT_GROUP = "Chat groups"
@@ -62,7 +62,7 @@ L.GROUP_NAME_LABEL = "Show the window name when switching"
 L.GROUP_NAME_LABEL_TIP = "When you switch to a grouped window, the group and window name appear over the top line of the chat for two seconds."
 L.CHAT_GROUP_WINDOWS = "Your chat groups"
 L.CHAT_GROUP_CHOOSE = "Manage"
-L.CHAT_GROUP_WINDOWS_TIP = "Create a new chat group, or rename, change or delete one. The same menu opens when you right-click the + button or type /clearchat group."
+L.CHAT_GROUP_WINDOWS_TIP = "Create a new chat group, or rename, change or delete one. The same menu opens when you right-click the + button or type /masterchat group."
 L.CHAT_GROUP_MENU = "Chat groups"
 L.CHAT_GROUP_SHOW = "Show groups as dots"
 L.GROUP_CREATE = "Create chat group..."
@@ -98,14 +98,14 @@ L.HISTORY_SEPARATOR = "previous session"
 
 -- Chat'i gizle
 L.HIDE_CHAT_BUTTON = "Show the hide chat button"
-L.HIDE_CHAT_BUTTON_TIP = "Adds an eye button under the corner buttons. Click it to hide the whole chat; the button then moves to the bottom left corner of the screen. Click it again to bring the chat back. You can also type /clearchat hide."
+L.HIDE_CHAT_BUTTON_TIP = "Adds an eye button under the corner buttons. Click it to hide the whole chat; the button then moves to the bottom left corner of the screen. Click it again to bring the chat back. You can also type /masterchat hide."
 L.HIDE_CHAT = "Hide chat"
 L.SHOW_CHAT = "Show chat"
 
 -- Kumanda (gamepad) modu
-L.QUICK_PANEL_HINT = "More options: game menu, Options, AddOns, ClearChat. In gamepad mode ClearChat opens this panel instead of the game's menus, so the gamepad keeps working."
+L.QUICK_PANEL_HINT = "More options: game menu, Options, AddOns, Master Chat. In gamepad mode Master Chat opens this panel instead of the game's menus, so the gamepad keeps working."
 L.GROUP_EDIT_NAMED = "Edit group: %s"
-L.SETTINGS_GAMEPAD_HINT = "In gamepad mode, open the ClearChat settings from the game menu: Options, AddOns, ClearChat. Right-click the + button for quick options."
+L.SETTINGS_GAMEPAD_HINT = "In gamepad mode, open the Master Chat settings from the game menu: Options, AddOns, Master Chat. Right-click the + button for quick options."
 
 -- Sekme renkleri
 L.COLOR_GENERAL = "General"
@@ -123,7 +123,7 @@ L.COLOR_NEUTRAL_TIP = "Used for every tab while Colored tabs is off, and for the
 
 -- Pencere
 L.MODERN_BACKGROUND = "Modern chat background"
-L.MODERN_BACKGROUND_TIP = "Replaces the game's dark box and border behind the messages with ClearChat's own background. Set how visible it is below."
+L.MODERN_BACKGROUND_TIP = "Replaces the game's dark box and border behind the messages with Master Chat's own background. Set how visible it is below."
 L.BACKGROUND_OPACITY = "Background opacity"
 L.BACKGROUND_OPACITY_TIP = "How dark the background behind the messages is. 0% shows no background at all."
 L.SHOW_SCROLLBAR = "Show the scroll bar"
@@ -149,7 +149,7 @@ L.BUTTON_OFFSET_Y_TIP = "Moves the corner buttons up or down, in pixels."
 
 -- Zaman damgası
 L.SHOW_TIMESTAMPS = "Show timestamps"
-L.SHOW_TIMESTAMPS_TIP = "Adds the time in front of every chat message. ClearChat controls this instead of the game's own timestamp option."
+L.SHOW_TIMESTAMPS_TIP = "Adds the time in front of every chat message. Master Chat controls this instead of the game's own timestamp option."
 L.TIMESTAMP_FORMAT = "Timestamp format"
 L.TIMESTAMP_FORMAT_TIP = "How the time looks in front of each message."
 L.FORMAT_SUFFIX_STYLED = "(gray, with divider)"

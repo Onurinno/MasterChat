@@ -188,7 +188,7 @@ local function OnLeave(self)
 end
 
 local function CreateButton()
-	button = CreateFrame("Button", "ClearChatHideButton", UIParent)
+	button = CreateFrame("Button", "MasterChatHideButton", UIParent)
 	button:SetSize(BUTTON_SIZE, BUTTON_SIZE)
 	button:SetFrameStrata("MEDIUM")
 	button.icon = button:CreateTexture(nil, "OVERLAY")

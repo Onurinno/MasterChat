@@ -1,17 +1,17 @@
 local _, ns = ...
 local L = ns.L
 
--- Intent: Kumanda (gamepad) modu için ClearChat'in kendi küçük paneli.
+-- Intent: Kumanda (gamepad) modu için MasterChat'in kendi küçük paneli.
 --
--- Kanıt (WoW Forever, taint.log): ClearChat kendi kodundan Blizzard'ın açılır menüsünü ya da ayar
+-- Kanıt (WoW Forever, taint.log): MasterChat kendi kodundan Blizzard'ın açılır menüsünü ya da ayar
 -- panelini açınca, Forever'ın kumanda katmanı yeni bir tuş takımı ekliyor
--- (InputBindingManager:AddBindingSet). Ekleme ClearChat'in kodu içinde yapıldığı için "eklenti
+-- (InputBindingManager:AddBindingSet). Ekleme MasterChat'in kodu içinde yapıldığı için "eklenti
 -- eliyle" sayılıyor ve hemen arkasından Blizzard'ın kumanda etkileşim hedefini güncelleyen korumalı
 -- çağrısı (SetPreferredGamepadInteractTarget, MainActionBarFrame.lua:373) engelleniyor. Oyun
--- "ClearChat has been blocked from an action only available to the Blizzard UI" uyarısını veriyor.
+-- "MasterChat has been blocked from an action only available to the Blizzard UI" uyarısını veriyor.
 --
--- Çözüm: Kumanda modu açıkken ClearChat Blizzard menüsü ve ayar paneli açmıyor; bunun yerine bu
--- paneli açıyor. Bu panel ClearChat'in kendi penceresi, Blizzard'ın kumanda sistemine kayıtlı değil
+-- Çözüm: Kumanda modu açıkken MasterChat Blizzard menüsü ve ayar paneli açmıyor; bunun yerine bu
+-- paneli açıyor. Bu panel MasterChat'in kendi penceresi, Blizzard'ın kumanda sistemine kayıtlı değil
 -- ve tuş takımına dokunmuyor. Normal oyunda (retail) kumanda katmanı olmadığı için orada her şey
 -- eskisi gibi Blizzard menüleriyle çalışıyor.
 
@@ -65,7 +65,7 @@ local function GetCheck(index)
 end
 
 local function CreatePanel()
-	panel = CreateFrame("Frame", "ClearChatQuickPanel", UIParent)
+	panel = CreateFrame("Frame", "MasterChatQuickPanel", UIParent)
 	panel:SetWidth(WIDTH)
 	panel:SetFrameStrata("DIALOG")
 	panel:SetToplevel(true)
@@ -84,7 +84,7 @@ local function CreatePanel()
 
 	panel.title = panel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 	panel.title:SetPoint("TOPLEFT", PADDING, -14)
-	panel.title:SetText("ClearChat")
+	panel.title:SetText(ns.DISPLAY_NAME)
 
 	local close = CreateFrame("Button", nil, panel, "UIPanelCloseButton")
 	close:SetPoint("TOPRIGHT", -4, -4)

@@ -18,7 +18,7 @@ local TEXTURE_SUFFIXES = {
 	"TopTexture",
 }
 
--- Intent: ClearChat'in kendi arka planı: köşeleri hafif yuvarlak, rengi koyu lacivert-siyah.
+-- Intent: MasterChat'in kendi arka planı: köşeleri hafif yuvarlak, rengi koyu lacivert-siyah.
 -- Saydamlığı ayarlardan geliyor (%0 = arka plan yok). Sekmelerle aynı dokuyu kullanıyor ki
 -- köşe yuvarlaklığı aynı dilde olsun.
 local BOX_TEXTURE = ns.MEDIA_PATH .. "TabFill"

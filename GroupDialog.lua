@@ -5,7 +5,7 @@ local L = ns.L
 -- pencerelerin işaret kutuları. Blizzard'ın hazır "StaticPopup" penceresini kullanmıyoruz; o
 -- pencereler oyunun her yerinde ortak kullanılıyor ve eklenti kodundan açılınca başka Blizzard
 -- pencerelerini de kirletebiliyor (+ butonu için yaptığımız araştırma). Kendi küçük penceremiz
--- sadece ClearChat'in verisine yazıyor.
+-- sadece MasterChat'in verisine yazıyor.
 
 local WIDTH = 300
 local PADDING = 16
@@ -86,7 +86,7 @@ local function CreateButton(text, onClick)
 end
 
 local function CreateDialog()
-	dialog = CreateFrame("Frame", "ClearChatGroupDialog", UIParent)
+	dialog = CreateFrame("Frame", "MasterChatGroupDialog", UIParent)
 	dialog:SetSize(WIDTH, HEADER_HEIGHT + FOOTER_HEIGHT)
 	dialog:SetPoint("CENTER")
 	dialog:SetFrameStrata("DIALOG")

@@ -132,7 +132,7 @@ end
 
 -- Grup menüsü
 -- Intent: Aynı menü üç yerden açılıyor: + butonunun sağ tık menüsü, ayar panelindeki buton ve
--- /clearchat group komutu. En üstte "Grup oluştur", altında mevcut gruplar (düzenle / sil).
+-- /masterchat group komutu. En üstte "Grup oluştur", altında mevcut gruplar (düzenle / sil).
 function ns.AddChatGroupEntries(description)
 	description:CreateButton(L.GROUP_CREATE, function()
 		ns.OpenGroupDialog()
@@ -159,7 +159,7 @@ function ns.AddChatGroupEntries(description)
 end
 
 function ns.OpenChatGroupMenu(owner)
-	-- Kumanda modunda Blizzard menüsü yerine ClearChat'in kendi paneli (QuickPanel.lua).
+	-- Kumanda modunda Blizzard menüsü yerine MasterChat'in kendi paneli (QuickPanel.lua).
 	if ns.IsGamepadUI() then
 		ns.OpenQuickPanel(owner)
 		return

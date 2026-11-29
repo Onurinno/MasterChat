@@ -144,7 +144,7 @@ end
 -- eliyle yazılmış" yapar ve Create New Window'u güvenli tutmak için kurduğumuz yolu bozar.
 local function OpenQuickMenu(owner)
 	MenuUtil.CreateContextMenu(owner, function(_, rootDescription)
-		rootDescription:CreateTitle("ClearChat")
+		rootDescription:CreateTitle(ns.DISPLAY_NAME)
 		if ns.db.modernTabs then
 			ns.AddChatGroupEntries(rootDescription)
 			rootDescription:CreateDivider()
@@ -195,7 +195,7 @@ end
 local function OnPostClick(self, mouseButton)
 	if mouseButton == "RightButton" then
 		GameTooltip:Hide()
-		-- Kumanda modunda Blizzard menüsü yerine ClearChat'in kendi paneli (QuickPanel.lua).
+		-- Kumanda modunda Blizzard menüsü yerine MasterChat'in kendi paneli (QuickPanel.lua).
 		if ns.IsGamepadUI() then
 			ns.OpenQuickPanel(self)
 		else
@@ -205,7 +205,7 @@ local function OnPostClick(self, mouseButton)
 end
 
 local function CreateButton()
-	button = CreateFrame("Button", "ClearChatNewWindowButton", UIParent, "SecureActionButtonTemplate")
+	button = CreateFrame("Button", "MasterChatNewWindowButton", UIParent, "SecureActionButtonTemplate")
 	button:SetSize(BUTTON_SIZE, BUTTON_SIZE)
 	button:SetFrameStrata("MEDIUM")
 	-- Intent: Oyunun "tuşa basınca çalıştır" ayarı açıksa güvenli düğmeler fare bırakılınca değil

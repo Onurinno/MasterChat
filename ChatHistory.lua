@@ -6,7 +6,7 @@ ns:RegisterModule(ChatHistory)
 
 -- Intent: Son konuşmaları saklamak. Oyun /reload'da ve yeniden girişte chat pencerelerini boş
 -- başlatıyor. Oyundan çıkarken (PLAYER_LOGOUT, /reload'da da geliyor) her pencerenin son N
--- satırını karaktere özel kayda (ClearChatCharDB) yazıyoruz; girişte aynı pencereye geri
+-- satırını karaktere özel kayda (MasterChatCharDB) yazıyoruz; girişte aynı pencereye geri
 -- koyuyoruz. Geri konan satırların altına soluk bir "önceki oturum" çizgisi ekleniyor ki yeni
 -- mesajlarla karışmasın. N ayarlardan seçiliyor: 0 (kapalı), 20, 50, 100, 150, 200.
 --

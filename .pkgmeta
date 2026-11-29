@@ -1,4 +1,4 @@
-package-as: ClearChat
+package-as: MasterChat
 
 # Intent: Oyuncuya giden zip'te sadece eklentinin çalışması için gereken dosyalar olsun.
 ignore:

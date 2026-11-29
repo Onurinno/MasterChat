@@ -18,14 +18,14 @@ VERSION="$(git -C "$ROOT" describe --tags --always --dirty 2>/dev/null || echo d
 
 install_to() {
 	local addons="$1"
-	local target="$addons/ClearChat"
+	local target="$addons/MasterChat"
 	mkdir -p "$target/Media"
 	# Intent: Repodan silinen bir dosya (örneğin eski Copy.lua) oyundaki kopyada kalmasın diye
-	# önce ClearChat'in kendi kod ve doku dosyaları temizleniyor. Sadece ClearChat klasörüne dokunuyor.
+	# önce MasterChat'in kendi kod ve doku dosyaları temizleniyor. Sadece MasterChat klasörüne dokunuyor.
 	rm -f "$target"/*.lua "$target"/Media/*.tga
 	cp "$ROOT"/*.lua "$ROOT"/LICENSE "$target/"
 	cp "$ROOT"/Media/*.tga "$target/Media/"
-	sed "s/@project-version@/$VERSION/" "$ROOT/ClearChat.toc" > "$target/ClearChat.toc"
+	sed "s/@project-version@/$VERSION/" "$ROOT/MasterChat.toc" > "$target/MasterChat.toc"
 	echo "Installed to $target"
 }
 

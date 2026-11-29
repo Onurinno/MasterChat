@@ -1,7 +1,7 @@
 local addonName, ns = ...
 local L = ns.L
 
--- Intent: Mimari karar. ClearChat chat'i sıfırdan çizmez, Blizzard'ın kendi chat pencerelerini
+-- Intent: Mimari karar. MasterChat chat'i sıfırdan çizmez, Blizzard'ın kendi chat pencerelerini
 -- yeniden giydirir. Alternatif (Chattynator gibi tamamen yeni bir pencere) linkler, kanallar,
 -- fısıltı sekmeleri, Edit Mode ve Midnight'taki gizli mesaj kuralları gibi her şeyi yeniden
 -- yazmayı gerektirirdi. Giydirme yaklaşımında oyunun tüm chat özellikleri olduğu gibi çalışır.
@@ -57,6 +57,10 @@ ns.defaults = {
 }
 
 ns.modules = {}
+
+-- Intent: Klasör ve dosya adı boşluksuz "MasterChat" (WoW eklenti klasörlerinde boşluk kullanılmıyor);
+-- oyunda görünen ad "Master Chat".
+ns.DISPLAY_NAME = "Master Chat"
 
 ns.MEDIA_PATH = "Interface\\AddOns\\" .. addonName .. "\\Media\\"
 
@@ -245,15 +249,15 @@ function ns.LayoutBox(pieces, target, corner)
 	center:SetPoint("BOTTOMRIGHT", bottomRight, "TOPLEFT")
 end
 
--- Intent: Çakışan bir eklenti varsa (aynı butonları ve pencereleri o da taşıyor) ClearChat hiçbir
+-- Intent: Çakışan bir eklenti varsa (aynı butonları ve pencereleri o da taşıyor) MasterChat hiçbir
 -- şeye dokunmaz. İki eklentinin aynı çerçeveyi sırayla çekiştirmesi, sebebi zor bulunan görsel
--- hatalar üretir; açıkça uyarmak daha dürüst. "SadeChat" bu eklentinin eski adı: eski klasör
+-- hatalar üretir; açıkça uyarmak daha dürüst. "SadeChat" ve "ClearChat" bu eklentinin eski adları: eski klasör
 -- AddOns'ta unutulursa ikisi aynı anda çalışmasın.
 ns.active = false
-local CONFLICTING_ADDONS = { "Chattynator", "SadeChat" }
+local CONFLICTING_ADDONS = { "Chattynator", "SadeChat", "ClearChat" }
 
 function ns.Print(message)
-	DEFAULT_CHAT_FRAME:AddMessage("|cff4da6ffClearChat|r: " .. message)
+	DEFAULT_CHAT_FRAME:AddMessage("|cff4da6ff" .. ns.DISPLAY_NAME .. "|r: " .. message)
 end
 
 function ns:RegisterModule(module)
@@ -312,12 +316,12 @@ end
 local DB_VERSION = 2
 
 local function InitDB()
-	if type(ClearChatDB) ~= "table" then
-		ClearChatDB = { dbVersion = DB_VERSION }
+	if type(MasterChatDB) ~= "table" then
+		MasterChatDB = { dbVersion = DB_VERSION }
 	end
-	local db = ClearChatDB
+	local db = MasterChatDB
 
-	-- Intent: İlk ClearChat sürümü (32d34bd) bütün varsayılanları kayda yazıyordu. O kayıtta
+	-- Intent: İlk MasterChat sürümü (32d34bd) bütün varsayılanları kayda yazıyordu. O kayıtta
 	-- varsayılana eşit duran değerler büyük ihtimalle kullanıcının seçimi değil; onları silip yeni
 	-- varsayılanlara düşmelerini sağlıyoruz. O sürümde sekme stilinin varsayılanı "capsule" idi.
 	if not db.dbVersion then
@@ -358,13 +362,13 @@ local function InitDB()
 
 	-- Intent: Son konuşmalar karaktere özel kaydediliyor (ChatHistory.lua); farklı karakterlerin
 	-- loncası ve kanalları farklı olduğu için bir karakterin mesajları ötekinde görünmesin.
-	if type(ClearChatCharDB) ~= "table" then
-		ClearChatCharDB = {}
+	if type(MasterChatCharDB) ~= "table" then
+		MasterChatCharDB = {}
 	end
-	if type(ClearChatCharDB.chatHistory) ~= "table" then
-		ClearChatCharDB.chatHistory = {}
+	if type(MasterChatCharDB.chatHistory) ~= "table" then
+		MasterChatCharDB.chatHistory = {}
 	end
-	ns.charDB = ClearChatCharDB
+	ns.charDB = MasterChatCharDB
 end
 
 local function FindConflict()
@@ -443,8 +447,10 @@ function ns.ToggleCombatLog()
 	ns.Print(ns.db.hideCombatLog and L.COMBAT_LOG_HIDDEN or L.COMBAT_LOG_SHOWN)
 end
 
-SLASH_CLEARCHAT1 = "/clearchat"
-SlashCmdList.CLEARCHAT = function(message)
+SLASH_MASTERCHAT1 = "/masterchat"
+-- Kısa yazım; "/masterchat" uzun.
+SLASH_MASTERCHAT2 = "/mchat"
+SlashCmdList.MASTERCHAT = function(message)
 	local command = strtrim(message or ""):lower()
 	if command == "reset" then
 		ns:ResetToDefaults()

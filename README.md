@@ -1,8 +1,8 @@
-# ClearChat
+# Master Chat
 
 A clean, see-through, colorful skin for the default World of Warcraft chat window.
 
-ClearChat does not replace the chat. It restyles Blizzard's own chat frames, so links, channels, whisper tabs, Edit Mode and every other built-in chat feature keep working exactly as before. Every change can be turned on or off in the settings panel.
+Master Chat does not replace the chat. It restyles Blizzard's own chat frames, so links, channels, whisper tabs, Edit Mode and every other built-in chat feature keep working exactly as before. Every change can be turned on or off in the settings panel.
 
 ## Features
 
@@ -30,24 +30,24 @@ ClearChat does not replace the chat. It restyles Blizzard's own chat frames, so 
 
 ## Usage
 
-- `/clearchat` opens the settings. You can also find them under Options, AddOns, ClearChat.
-- `/clearchat hide` hides or shows the chat.
-- `/clearchat group` creates, edits or deletes chat groups.
-- `/clearchat combatlog` hides or shows the Combat Log tab.
-- `/clearchat reset` restores the defaults.
+- `/masterchat` (or the short `/mchat`) opens the settings. You can also find them under Options, AddOns, Master Chat.
+- `/masterchat hide` hides or shows the chat.
+- `/masterchat group` creates, edits or deletes chat groups.
+- `/masterchat combatlog` hides or shows the Combat Log tab.
+- `/masterchat reset` restores the defaults.
 
 The + button does not create the window by itself on purpose. If addon code starts the game's "new window" flow, the new window's channel lists are marked as written by an addon, and Blizzard's chat code can then fail on hidden names during combat in Midnight. Opening the game's own tab menu keeps the new window fully Blizzard-made.
 
 ## Installation
 
-1. Download the latest zip from the [Releases](https://github.com/Onurinno/ClearChat/releases) page.
-2. Extract it into `World of Warcraft/_retail_/Interface/AddOns/`, so that the folder is named `ClearChat`.
+1. Download the latest zip from the [Releases](https://github.com/Onurinno/MasterChat/releases) page.
+2. Extract it into `World of Warcraft/_retail_/Interface/AddOns/`, so that the folder is named `MasterChat`.
 3. Restart the game or type `/reload`. For WoW Forever, use its own folder: `World of Warcraft/_forever_/Interface/AddOns/`.
 
 ## Compatibility
 
 - Works in the retail client (Midnight, patch 12.1.5 or later) and in WoW Forever (1.60). WoW Forever has no social button, so that option is not shown there.
-- ClearChat turns itself off when **Chattynator** is enabled, because both addons move the same chat buttons. Use one of them.
+- Master Chat turns itself off when **Chattynator** is enabled, because both addons move the same chat buttons. Use one of them.
 - Other addons that also hide the Combat Log tab or move the chat buttons can conflict. Turn the matching option off in one of the two addons.
 
 ## Contributing
@@ -58,7 +58,7 @@ To publish a release, push a tag such as `v0.1.0`. The release workflow packages
 
 ## Türkçe
 
-ClearChat, oyunun varsayılan chat penceresini sadeleştiren, saydamlaştıran ve renklendiren bir eklentidir. Chat'i baştan yazmaz, Blizzard'ın kendi pencerelerini giydirir. Bu yüzden oyunun tüm chat özellikleri çalışmaya devam eder. Her özellik ayarlar panelinden açılıp kapatılabilir. Ayarlar için oyunda `/clearchat` yazın.
+Master Chat, oyunun varsayılan chat penceresini sadeleştiren, saydamlaştıran ve renklendiren bir eklentidir. Chat'i baştan yazmaz, Blizzard'ın kendi pencerelerini giydirir. Bu yüzden oyunun tüm chat özellikleri çalışmaya devam eder. Her özellik ayarlar panelinden açılıp kapatılabilir. Ayarlar için oyunda `/masterchat` yazın.
 
 ## License
 

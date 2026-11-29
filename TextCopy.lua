@@ -104,7 +104,7 @@ end
 -- işleyicisinden yalıtılmış çalışıyor. Link türü "addon": Blizzard bu türe tıklanınca
 -- EventRegistry'de "SetItemRef" olayını tetikliyor; eklentiler kendi linklerini bu yolla yakalıyor.
 local LINK_COLOR = "ff4da6ff"
-local LINK_PREFIX = "addon:ClearChat:url:"
+local LINK_PREFIX = "addon:MasterChat:url:"
 
 local URL_EVENTS = {
 	"CHAT_MSG_SAY", "CHAT_MSG_YELL", "CHAT_MSG_EMOTE",
@@ -212,7 +212,7 @@ local function ClosePopup()
 end
 
 local function CreatePopup()
-	popup = CreateFrame("Frame", "ClearChatLinkPopup", UIParent)
+	popup = CreateFrame("Frame", "MasterChatLinkPopup", UIParent)
 	popup:SetFrameStrata("DIALOG")
 	popup:SetClampedToScreen(true)
 	popup:SetHeight(46)
@@ -282,7 +282,8 @@ local function OnSetItemRef(_, link)
 	if type(link) ~= "string" then
 		return
 	end
-	local url = link:match("^" .. LINK_PREFIX:gsub("%p", "%%%0") .. "(.+)$")
+	-- Önceki oturumdan geri yüklenen satırlarda linkler eklentinin eski adını (ClearChat) taşıyabiliyor.
+	local url = link:match("^" .. LINK_PREFIX:gsub("%p", "%%%0") .. "(.+)$") or link:match("^addon:ClearChat:url:(.+)$")
 	if url then
 		ShowUrlPopup(url)
 	end

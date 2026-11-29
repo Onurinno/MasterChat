@@ -110,7 +110,7 @@ end
 -- SetAltArrowKeyMode(false): Ok tuşları karakteri döndürmek yerine yazı kutusuna gidiyor.
 local HISTORY_LIMIT = 50
 
--- Geçmiş ClearChatDB.inputHistory'de (Core.lua); oyun kapanıp açılınca ve /reload sonrası da duruyor.
+-- Geçmiş MasterChatDB.inputHistory'de (Core.lua); oyun kapanıp açılınca ve /reload sonrası da duruyor.
 local function GetHistory()
 	return ns.db.inputHistory
 end

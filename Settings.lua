@@ -3,8 +3,8 @@ local L = ns.L
 
 -- Intent: Ayar paneli oyunun kendi Ayarlar > AddOns ekranına ekleniyor (ayrı bir pencere
 -- çizmiyoruz). Böylece görünüm, arama ve en alttaki "Defaults" düğmesi bedavaya geliyor.
--- RegisterProxySetting ile her ayarın değeri doğrudan ClearChatDB'den okunup yazılıyor; ayrı
--- bir kopya tutulmadığı için /clearchat reset ile panel hep aynı veriyi gösterir.
+-- RegisterProxySetting ile her ayarın değeri doğrudan MasterChatDB'den okunup yazılıyor; ayrı
+-- bir kopya tutulmadığı için /masterchat reset ile panel hep aynı veriyi gösterir.
 -- Renk kutuları Blizzard'ın kendi ayar şablonu (Settings.CreateColorSwatch); değeri "ffRRGGBB"
 -- yazısı olarak okuyup yazıyor. Kullanılan çağrılar oyunun güncel arayüz kaynağında doğrulandı.
 
@@ -17,7 +17,7 @@ end
 local function RegisterSetting(key, varType, label)
 	return Settings.RegisterProxySetting(
 		category,
-		"CLEARCHAT_" .. key:upper(),
+		"MASTERCHAT_" .. key:upper(),
 		varType,
 		label,
 		ns.defaults[key],
@@ -109,7 +109,7 @@ local function IsColoringUsed()
 end
 
 function ns:CreateSettings()
-	category = Settings.RegisterVerticalLayoutCategory(addonName)
+	category = Settings.RegisterVerticalLayoutCategory(ns.DISPLAY_NAME)
 
 	-- Intent: Combat Log gizleme en çok aranan ayar; sekmeler bölümünün en üstüne alındı ki
 	-- paneli açan kişi ilk bakışta görsün.
@@ -130,7 +130,7 @@ function ns:CreateSettings()
 	end
 	-- Intent: Grup oluşturma ve düzenleme ayar panelinden de açılabilsin. Tıklanınca "Grup oluştur"
 	-- ve mevcut grupları içeren menü açılıyor. Aynı menü + butonunun sağ tık menüsünde ve
-	-- /clearchat group komutunda da var.
+	-- /masterchat group komutunda da var.
 	-- Buton şablonu yoksa (eski ya da değişmiş istemci) panelin geri kalanı yine de kurulsun.
 	if CreateSettingsButtonInitializer then
 		local chooseWindows = CreateSettingsButtonInitializer(L.CHAT_GROUP_WINDOWS, L.CHAT_GROUP_CHOOSE, function(button)
