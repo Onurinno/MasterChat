@@ -235,7 +235,13 @@ end
 -- Köşedeki sıralama, alttan yukarıya. Sesli sohbet düğmeleri sadece bir ses kanalındayken
 -- görünür; boşluk kalmasın diye en üste konuyorlar.
 local function GetStackOrder()
-	local order = { ChatFrameMenuButton, ChatFrameChannelButton }
+	local order = {}
+	-- Chat'i gizle butonu (HideChat.lua) chat açıkken dizinin en altında duruyor.
+	if ns.hideChatButton and ns.IsHideButtonStacked() then
+		table.insert(order, ns.hideChatButton)
+	end
+	table.insert(order, ChatFrameMenuButton)
+	table.insert(order, ChatFrameChannelButton)
 	if not ns.db.hideSocialButton then
 		table.insert(order, QuickJoinToastButton)
 	end
@@ -415,7 +421,8 @@ function Buttons:Apply()
 	if compact then
 		StackButtons()
 		PositionHolder()
-		holder:Show()
+		-- Chat gizliyken köşe butonları da chat'le birlikte gizli (HideChat.lua).
+		holder:SetShown(not ns.IsChatHidden())
 	else
 		RestoreButtons()
 		holder:Hide()

@@ -475,7 +475,7 @@ function Group:Init()
 		if tab then
 			UpdateAlert(tab, frame)
 		end
-		if ns.db.groupNameLabel and tab and ns.groupDots[tab] then
+		if ns.db.groupNameLabel and tab and ns.groupDots[tab] and not ns.IsChatHidden() then
 			ShowNameLabel(frame)
 		else
 			HideNameLabel()
@@ -486,7 +486,7 @@ end
 function Group:Apply()
 	-- Noktalar ve kutu Tabs.lua'nın sekme düzeninde çiziliyor; burada sadece ayar kapandıysa
 	-- açık kalmış ad şeridini kapatıyoruz.
-	if not (ns.IsGroupActive() and ns.db.groupNameLabel) then
+	if not (ns.IsGroupActive() and ns.db.groupNameLabel) or ns.IsChatHidden() then
 		HideNameLabel()
 	end
 end

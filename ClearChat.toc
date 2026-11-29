@@ -6,6 +6,7 @@
 ## Category: Chat
 ## IconTexture: Interface\ChatFrame\UI-ChatIcon-Chat-Up
 ## SavedVariables: ClearChatDB
+## SavedVariablesPerCharacter: ClearChatCharDB
 ## X-License: MIT
 ## X-Website: https://github.com/Onurinno/ClearChat
 
@@ -18,6 +19,8 @@ CombatLog.lua
 Background.lua
 EditBox.lua
 Buttons.lua
+HideChat.lua
+ChatHistory.lua
 NewWindow.lua
 TextCopy.lua
 QuickPanel.lua

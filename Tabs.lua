@@ -288,10 +288,30 @@ end
 -- tüm Blizzard kodunu kirletirdi.
 local forcedAlpha = {}
 
-local function ApplyTabAlpha(frame, tab)
+-- Intent: Sekmenin saydamlığını zorlamamız gereken üç durum var: chat gizliyken (HideChat.lua) ve
+-- Combat Log sekmesi gizliyken (CombatLog.lua) sekme tamamen görünmez (0), "her zaman göster"
+-- açıkken tam görünür (1). Hiçbiri yoksa Blizzard'ın kendi solma değerleri geri konuyor.
+-- Combat Log sekmesi gizlenirken %1 boyuta küçültülüyor; sadece küçültmek yazısını ve
+-- çizgisini birkaç piksellik "noktalar" olarak + butonunun üstünde bırakıyordu, bu yüzden
+-- saydamlığı da sıfırlanıyor.
+local function GetForcedTabAlpha(frame)
+	if ns.IsChatHidden and ns.IsChatHidden() then
+		return 0
+	end
+	if frame == ChatFrame2 and ns.IsCombatLogTabHidden and ns.IsCombatLogTabHidden() then
+		return 0
+	end
 	if ns.db.alwaysShowTabs then
-		ChatFrameUtil.SetTabAlphas(tab, 1, 1)
-		tab:SetAlpha(1)
+		return 1
+	end
+	return nil
+end
+
+local function ApplyTabAlpha(frame, tab)
+	local forced = GetForcedTabAlpha(frame)
+	if forced then
+		ChatFrameUtil.SetTabAlphas(tab, forced, forced)
+		tab:SetAlpha(forced)
 		forcedAlpha[tab] = true
 	elseif forcedAlpha[tab] then
 		forcedAlpha[tab] = nil
@@ -473,15 +493,25 @@ function Tabs:Init()
 	-- Intent: Blizzard sekme seçimi ya da uyarı yanıp sönmesi sırasında solma değerlerini
 	-- yeniden yazıyor. Her seferinde arkasından "her zaman görünür" değerlerini geri koyuyoruz.
 	hooksecurefunc("FCFTab_UpdateAlpha", function(frame)
-		if not ns.active or not ns.db.alwaysShowTabs then
+		if not ns.active then
 			return
 		end
 		local tab = _G[frame:GetName() .. "Tab"]
-		if tab then
-			ChatFrameUtil.SetTabAlphas(tab, 1, 1)
-			tab:SetAlpha(1)
+		local forced = GetForcedTabAlpha(frame)
+		if tab and forced then
+			ChatFrameUtil.SetTabAlphas(tab, forced, forced)
+			tab:SetAlpha(forced)
 		end
 	end)
+end
+
+-- Başka modüller (Combat Log, chat gizleme) durum değiştirince tek bir sekmenin saydamlığını
+-- yeniden hesaplatabiliyor.
+function ns.RefreshTabAlpha(frame)
+	local tab = frame and _G[frame:GetName() .. "Tab"]
+	if tab then
+		ApplyTabAlpha(frame, tab)
+	end
 end
 
 function Tabs:Apply()

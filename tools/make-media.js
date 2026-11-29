@@ -84,6 +84,25 @@ const frontPerson = (x, y, grow) =>
 const backPerson = (x, y) => insideCircle(x, y, 22, 9, 4.5) || insideRounded(x, y, 16, 16, 29, 26, 6);
 const iconFriends = (x, y) => frontPerson(x, y, 0) || (backPerson(x, y) && !frontPerson(x, y, 2));
 
+// Göz ikonları (chat'i gizle / göster butonu). Göz kapağı, üst üste binen iki dairenin kesişimi
+// olan badem şekli; içi boş bir çerçeve ve ortada dolu bir göz bebeği.
+const EYE_OFFSET = 10;
+const EYE_RADIUS = 17;
+const insideLens = (x, y, grow) =>
+  insideCircle(x, y, 16, 16 + EYE_OFFSET, EYE_RADIUS + grow) && insideCircle(x, y, 16, 16 - EYE_OFFSET, EYE_RADIUS + grow);
+const iconEye = (x, y) => (insideLens(x, y, 0) && !insideLens(x, y, -2.4)) || insideCircle(x, y, 16, 16, 4.5);
+
+// Çapraz çizgi (göz kapalı): sol alttan sağ üste. Çizginin iki yanında boşluk bırakılıyor ki
+// çizgi gözün üstünde net okunsun.
+function distanceToSegment(x, y, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay;
+  const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
+  const px = ax + t * dx - x, py = ay + t * dy - y;
+  return Math.sqrt(px * px + py * py);
+}
+const slashDistance = (x, y) => distanceToSegment(x, y, 5, 27, 27, 5);
+const iconEyeOff = (x, y) => (iconEye(x, y) && slashDistance(x, y) > 3.4) || slashDistance(x, y) <= 1.5;
+
 
 function writeTGA(file, shape) {
   const header = Buffer.alloc(18);
@@ -126,3 +145,5 @@ writeTGA("IconPlus.tga", iconPlus);
 writeTGA("CapsuleFill.tga", capsuleFill);
 writeTGA("CapsuleBorder.tga", capsuleBorder);
 writeTGA("IconFriends.tga", iconFriends);
+writeTGA("IconEye.tga", iconEye);
+writeTGA("IconEyeOff.tga", iconEyeOff);

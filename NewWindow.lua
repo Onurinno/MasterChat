@@ -78,6 +78,9 @@ local function UpdateVisual()
 	ns.SetPiecesColor(button.fill, FILL_COLOR[1], FILL_COLOR[2], FILL_COLOR[3], FILL_ALPHA[state] * opacity)
 	ns.SetPiecesColor(button.border, neutral[1], neutral[2], neutral[3], BORDER_ALPHA[state] * opacity)
 	button.icon:SetVertexColor(1, 1, 1, ICON_ALPHA[state])
+	-- Chat gizlenirken savaştaysak güvenli buton saklanamıyor; o arada saydam kalıyor, savaş
+	-- bitince UpdatePosition onu saklıyor.
+	button:SetAlpha(ns.IsChatHidden() and 0 or 1)
 end
 
 -- Hızlı menü: sekme rengi
@@ -268,7 +271,7 @@ local function UpdatePosition()
 		return
 	end
 	local anchor, isOverflow = FindAnchor()
-	if not ns.db.newWindowButton or not anchor or not GeneralDockManager:IsVisible() then
+	if not ns.db.newWindowButton or not anchor or not GeneralDockManager:IsVisible() or ns.IsChatHidden() then
 		button:Hide()
 		return
 	end

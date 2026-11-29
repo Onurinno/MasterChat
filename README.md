@@ -11,7 +11,9 @@ ClearChat does not replace the chat. It restyles Blizzard's own chat frames, so 
 - **Chat groups:** right-click the + button and choose Create chat group. Name the group and tick the windows that belong in it. Grouped windows become small colored dots inside one shared box. Click a dot to switch windows; the group and window name show over the top line of the chat for two seconds. A soft glow under a dot means new messages. General and Combat Log can't join, grouped tabs are moved one by one, and while the tabs don't fit in the tab row groups show normal tabs.
 - **Select and copy in the chat:** hold the left mouse button on a message and drag. When you let go, the selected text is copied (without color codes); paste it with Ctrl+V. This uses the text selection Blizzard built into its chat frames.
 - **Clickable web links:** web addresses in messages show as blue links. Click one to get it in a small box, ready for Ctrl+C.
-- **Arrow keys:** while typing, Up brings back the messages you sent before, Down goes forward again.
+- **Arrow keys:** while typing, Up brings back the messages and commands you sent before (also after /reload), Down goes forward again.
+- **Keep recent messages:** the last 20, 50, 100, 150 or 200 lines of each chat window come back after a reload or the next login with the same character. Default 20.
+- **Hide chat button:** an eye button under the corner buttons hides the whole chat; it then waits in the bottom left corner of the screen. Click it again to bring the chat back.
 - **Jump-to-newest arrow:** only shows while you have scrolled up.
 - **Tab opacity:** one slider sets how solid the tabs and the + button look. Tab names always stay readable.
 - **Tabs fit their names:** a tab named "G" stays small, a tab named "Services" gets the room it needs. When the tabs would not all fit, they keep the game's equal widths.
@@ -29,6 +31,7 @@ ClearChat does not replace the chat. It restyles Blizzard's own chat frames, so 
 ## Usage
 
 - `/clearchat` opens the settings. You can also find them under Options, AddOns, ClearChat.
+- `/clearchat hide` hides or shows the chat.
 - `/clearchat group` creates, edits or deletes chat groups.
 - `/clearchat combatlog` hides or shows the Combat Log tab.
 - `/clearchat reset` restores the defaults.

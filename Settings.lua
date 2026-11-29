@@ -96,6 +96,14 @@ local function GetTabStyleOptions()
 	return container:GetData()
 end
 
+local function GetHistoryOptions()
+	local container = Settings.CreateControlTextContainer()
+	for _, count in ipairs(ns.CHAT_HISTORY_CHOICES) do
+		container:Add(count, count == 0 and L.CHAT_HISTORY_OFF or L.CHAT_HISTORY_LINES:format(count))
+	end
+	return container:GetData()
+end
+
 local function IsColoringUsed()
 	return ns.db.modernTabs and ns.db.coloredTabs
 end
@@ -153,6 +161,11 @@ function ns:CreateSettings()
 	AddCheckbox("hideBottomArrow", L.HIDE_BOTTOM_ARROW, L.HIDE_BOTTOM_ARROW_TIP)
 	AddCheckbox("textCopy", L.TEXT_COPY, L.TEXT_COPY_TIP)
 	AddCheckbox("urlLinks", L.URL_LINKS, L.URL_LINKS_TIP)
+	do
+		local setting = RegisterSetting("chatHistoryLines", Settings.VarType.Number, L.CHAT_HISTORY)
+		Settings.CreateDropdown(category, setting, GetHistoryOptions, L.CHAT_HISTORY_TIP)
+	end
+	AddCheckbox("hideChatButton", L.HIDE_CHAT_BUTTON, L.HIDE_CHAT_BUTTON_TIP)
 	AddCheckbox("styleEditBox", L.STYLE_EDITBOX, L.STYLE_EDITBOX_TIP)
 	AddCheckbox("arrowHistory", L.ARROW_HISTORY, L.ARROW_HISTORY_TIP)
 

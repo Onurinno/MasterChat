@@ -14,7 +14,7 @@ ns.L = L
 -- Genel
 L.CONFLICT = "%s is enabled. ClearChat styles the default chat window, so it stays off while %s is running. Disable one of them and type /reload."
 L.RESET_DONE = "Settings were reset to their defaults."
-L.SLASH_HELP = "Type /clearchat to open the settings, /clearchat group for chat groups, /clearchat combatlog to hide or show the Combat Log tab, or /clearchat reset to restore the defaults."
+L.SLASH_HELP = "Type /clearchat to open the settings, /clearchat hide to hide or show the chat, /clearchat group for chat groups, /clearchat combatlog to hide or show the Combat Log tab, or /clearchat reset to restore the defaults."
 L.COMBAT_LOG_UNDOCKED = "The Combat Log tab can only be hidden while it is docked to the main chat window."
 L.COMBAT_LOG_HIDDEN = "The Combat Log tab is hidden. Type /clearchat combatlog again to bring it back."
 L.COMBAT_LOG_SHOWN = "The Combat Log tab is visible again."
@@ -88,6 +88,19 @@ L.URL_LINKS_TIP = "Shows web addresses in messages as blue links. Click one to g
 L.LINK_COPY_HINT = "Press Ctrl+C to copy, Esc to close."
 L.HIDE_BOTTOM_ARROW = "Hide the jump-to-newest arrow at the bottom"
 L.HIDE_BOTTOM_ARROW_TIP = "The arrow at the bottom right of the chat only shows while you have scrolled up. At the newest message it stays hidden."
+
+-- Son konuşmalar
+L.CHAT_HISTORY = "Keep recent messages"
+L.CHAT_HISTORY_TIP = "How many of the last messages in each chat window are kept when you reload or log out. They come back the next time you log in with this character, above a faint 'previous session' line. Messages that were hidden during combat in Midnight can't be read, so they aren't kept."
+L.CHAT_HISTORY_OFF = "Off"
+L.CHAT_HISTORY_LINES = "Last %d lines"
+L.HISTORY_SEPARATOR = "previous session"
+
+-- Chat'i gizle
+L.HIDE_CHAT_BUTTON = "Show the hide chat button"
+L.HIDE_CHAT_BUTTON_TIP = "Adds an eye button under the corner buttons. Click it to hide the whole chat; the button then moves to the bottom left corner of the screen. Click it again to bring the chat back. You can also type /clearchat hide."
+L.HIDE_CHAT = "Hide chat"
+L.SHOW_CHAT = "Show chat"
 
 -- Kumanda (gamepad) modu
 L.QUICK_PANEL_HINT = "More options: game menu, Options, AddOns, ClearChat. In gamepad mode ClearChat opens this panel instead of the game's menus, so the gamepad keeps working."

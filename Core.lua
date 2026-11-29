@@ -41,6 +41,9 @@ ns.defaults = {
 	textCopy = true,
 	urlLinks = true,
 	hideBottomArrow = true,
+	chatHistoryLines = 20,
+	hideChatButton = true,
+	chatHidden = false,
 	-- Butonlar
 	hideSocialButton = true,
 	compactButtons = true,
@@ -337,6 +340,11 @@ local function InitDB()
 	if type(db.groups) ~= "table" then
 		db.groups = {}
 	end
+	-- Yazı kutusunda ok tuşlarıyla geri getirilen gönderilmiş mesajlar (EditBox.lua). Kayıtta
+	-- duruyor ki /reload ve oyuna yeniden girişten sonra da geri getirilebilsinler.
+	if type(db.inputHistory) ~= "table" then
+		db.inputHistory = {}
+	end
 	-- Intent: Bir önceki sürümde tek, isimsiz bir grup vardı (groupMembers). İçinde pencere varsa
 	-- "Group 1" adıyla yeni gruplar listesine taşınıyor ki kurulan grup kaybolmasın.
 	if type(db.groupMembers) == "table" then
@@ -347,6 +355,16 @@ local function InitDB()
 	end
 	setmetatable(db, { __index = ns.defaults })
 	ns.db = db
+
+	-- Intent: Son konuşmalar karaktere özel kaydediliyor (ChatHistory.lua); farklı karakterlerin
+	-- loncası ve kanalları farklı olduğu için bir karakterin mesajları ötekinde görünmesin.
+	if type(ClearChatCharDB) ~= "table" then
+		ClearChatCharDB = {}
+	end
+	if type(ClearChatCharDB.chatHistory) ~= "table" then
+		ClearChatCharDB.chatHistory = {}
+	end
+	ns.charDB = ClearChatCharDB
 end
 
 local function FindConflict()
@@ -435,6 +453,8 @@ SlashCmdList.CLEARCHAT = function(message)
 		ns.Print(L.SLASH_HELP)
 	elseif command == "combatlog" then
 		ns.ToggleCombatLog()
+	elseif command == "hide" then
+		ns.ToggleChatHidden()
 	elseif command == "group" then
 		-- Menü fare imlecinin olduğu yerde açılıyor.
 		ns.OpenChatGroupMenu(UIParent)

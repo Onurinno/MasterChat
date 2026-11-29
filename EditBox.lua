@@ -110,7 +110,11 @@ end
 -- SetAltArrowKeyMode(false): Ok tuşları karakteri döndürmek yerine yazı kutusuna gidiyor.
 local HISTORY_LIMIT = 50
 
-local history = {}
+-- Geçmiş ClearChatDB.inputHistory'de (Core.lua); oyun kapanıp açılınca ve /reload sonrası da duruyor.
+local function GetHistory()
+	return ns.db.inputHistory
+end
+
 local historyIndex = 1
 local draftText
 local hookedBoxes = {}
@@ -121,11 +125,11 @@ local function IsChatLocked()
 end
 
 local function ResetHistoryPosition()
-	historyIndex = #history + 1
+	historyIndex = #GetHistory() + 1
 	draftText = nil
 end
 
-local function OnHistoryLineAdded(_, text)
+local function RememberLine(text)
 	if type(text) ~= "string" or (issecretvalue and issecretvalue(text)) or text == "" then
 		return
 	end
@@ -133,6 +137,7 @@ local function OnHistoryLineAdded(_, text)
 	if command and IsSecureCmd and IsSecureCmd(command) then
 		return
 	end
+	local history = GetHistory()
 	if history[#history] ~= text then
 		table.insert(history, text)
 		if #history > HISTORY_LIMIT then
@@ -142,6 +147,34 @@ local function OnHistoryLineAdded(_, text)
 	ResetHistoryPosition()
 end
 
+local function OnHistoryLineAdded(_, text)
+	RememberLine(text)
+end
+
+-- Intent: /reload gibi arayüzü hemen yeniden yükleyen komutlar, Blizzard onu geçmişe eklemeye
+-- fırsat bulamadan oyunu kapatabiliyor. Bu yüzden kutuda yazılı olan komutu da takip ediyoruz:
+-- Blizzard gönderdiği her şeyden sonra kutuyu boşaltıyor; kutu boşalmadan oyun kapanıyorsa
+-- (PLAYER_LOGOUT, /reload'da da geliyor) son yazılan komut o an geçmişe ekleniyor. Sadece "/" ile
+-- başlayan komutlar; yarım bırakılmış normal mesajlar geçmişe girmiyor.
+local pendingCommand
+
+local function OnInputTextChanged(editBox)
+	local text = editBox:GetText()
+	if type(text) == "string" and not (issecretvalue and issecretvalue(text)) and text:match("^/%S") then
+		pendingCommand = text
+	else
+		pendingCommand = nil
+	end
+end
+
+local logoutWatcher = CreateFrame("Frame")
+logoutWatcher:RegisterEvent("PLAYER_LOGOUT")
+logoutWatcher:SetScript("OnEvent", function()
+	if ns.db and pendingCommand then
+		RememberLine(pendingCommand)
+	end
+end)
+
 local function IsAutoCompleteOpenFor(editBox)
 	return AutoCompleteBox and AutoCompleteBox:IsShown() and AutoCompleteBox.parent == editBox
 end
@@ -150,6 +183,7 @@ local function OnHistoryKey(editBox, key)
 	if key ~= "UP" and key ~= "DOWN" then
 		return
 	end
+	local history = GetHistory()
 	if not (ns.active and ns.db.arrowHistory) or #history == 0 or IsChatLocked() or IsAutoCompleteOpenFor(editBox) then
 		return
 	end
@@ -176,6 +210,8 @@ local function ApplyArrowHistory(editBox)
 		hooksecurefunc(editBox, "AddHistoryLine", OnHistoryLineAdded)
 		editBox:HookScript("OnKeyDown", OnHistoryKey)
 		editBox:HookScript("OnEditFocusLost", ResetHistoryPosition)
+		editBox:HookScript("OnTextChanged", OnInputTextChanged)
+		ResetHistoryPosition()
 	end
 	if ns.db.arrowHistory then
 		editBox:SetAltArrowKeyMode(false)

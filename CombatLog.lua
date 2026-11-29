@@ -40,6 +40,8 @@ local function HideTab()
 	ChatFrame2Tab:EnableMouse(false)
 	ChatFrame2Tab:SetScale(HIDDEN_SCALE)
 	isHidden = true
+	-- Küçültülen sekme tamamen görünmez de olsun (Tabs.lua, GetForcedTabAlpha).
+	ns.RefreshTabAlpha(ChatFrame2)
 end
 
 local function ShowTab()
@@ -49,6 +51,11 @@ local function ShowTab()
 	ChatFrame2Tab:SetScale(1)
 	ChatFrame2Tab:EnableMouse(true)
 	isHidden = false
+	ns.RefreshTabAlpha(ChatFrame2)
+end
+
+function ns.IsCombatLogTabHidden()
+	return isHidden
 end
 
 function CombatLog:Init()
