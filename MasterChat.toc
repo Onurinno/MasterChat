@@ -4,7 +4,7 @@
 ## Author: Onurinno
 ## Version: @project-version@
 ## Category: Chat
-## IconTexture: Interface\ChatFrame\UI-ChatIcon-Chat-Up
+## IconTexture: InterfaceAddOnsMasterChatMediaogo
 ## SavedVariables: MasterChatDB
 ## SavedVariablesPerCharacter: MasterChatCharDB
 ## X-License: MIT
