@@ -1,6 +1,14 @@
 package-as: MasterChat
 
 # Intent: Oyuncuya giden zip'te sadece eklentinin çalışması için gereken dosyalar olsun.
+# docs: CurseForge sayfası için açıklama ve logo, oyunda kullanılmıyor.
 ignore:
   - tools
+  - docs
   - README.md
+
+# Intent: CurseForge'daki "Changelog" kısmı git commit mesajlarından değil bu dosyadan geliyor.
+# Commit mesajları Türkçe ve teknik; oyunculara İngilizce, sade bir değişiklik listesi gösteriliyor.
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
