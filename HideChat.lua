@@ -15,7 +15,8 @@ ns:RegisterModule(HideChat)
 -- yerine pencereler, sekme şeridi ve sekmeler tamamen saydam yapılıyor ve fareyi yakalamaları
 -- kapatılıyor; altlarındaki oyun dünyasına tıklanabiliyor. Gelen mesajlar arka planda birikmeye
 -- devam ediyor, chat geri gelince hepsi orada.
--- Enter'a basıp yazmaya başlarsan sadece yazı kutusu görünüyor (SetIgnoreParentAlpha).
+-- Yazı kutusu ayrı ele alınıyor (aşağıda): Blizzard onu chat penceresinden ayırıp doğrudan ekrana
+-- bağlıyor, pencerenin saydamlığından etkilenmiyor.
 
 local BUTTON_SIZE = 20
 local ICON_SIZE = 16
@@ -73,27 +74,72 @@ local function RestoreMouse(region)
 	end
 end
 
--- Yazı kutusu chat penceresinin içinde; chat saydamken yazarken kutu görünsün diye sadece
--- odaktayken pencerenin saydamlığını yok sayıyor.
-local hookedEditBoxes = {}
+-- Yazı kutusu
+-- Intent: Blizzard yazı kutusunu yüklenirken chat penceresinden ayırıp ekrana bağlıyor
+-- (ChatFrameEditBoxMixin:OnLoad içinde SetParent(UIParent)); bu yüzden pencereyi saydam yapmak
+-- kutuyu gizlemiyordu. Kutunun saydamlığını da Blizzard kendisi veriyor: yazarken %100
+-- (ChatFrameUtil.ActivateChat), "im" chat stilinde boştayken %35 (Deactivate).
+-- Chat gizliyken: boştaki kutu tamamen saydam ve tıklanmıyor (yanlışlıkla tıklayıp açılmasın).
+-- Enter'a basınca Blizzard kutuyu %100 yapıp açıyor; yazarken görünüyor, fareyle de seçilebiliyor.
+-- Gönderince ya da Esc'e basınca Blizzard Deactivate'i çağırıyor; arkasından kutuyu yine
+-- gizliyoruz. Chat geri gelince kutunun Blizzard'ın boştaki saydamlığı ve tıklanma durumu geri
+-- konuyor.
+local INACTIVE_ALPHA = 0.35 -- Blizzard'ın Deactivate'te boştaki kutuya verdiği değer.
 
-local function OnEditFocusGained(editBox)
-	if ns.IsChatHidden() then
-		editBox:SetIgnoreParentAlpha(true)
+local hookedEditBoxes = {}
+local editMouseState = {}
+
+local function HideIdleEditBox(editBox)
+	if editBox:HasFocus() then
+		return
+	end
+	if editMouseState[editBox] == nil then
+		editMouseState[editBox] = editBox:IsMouseEnabled()
+	end
+	editBox:SetAlpha(0)
+	editBox:EnableMouse(false)
+end
+
+local function RestoreEditBox(editBox)
+	if editMouseState[editBox] ~= nil then
+		editBox:EnableMouse(editMouseState[editBox])
+		editMouseState[editBox] = nil
+	end
+	if not editBox:HasFocus() then
+		editBox:SetAlpha(GetCVar("chatStyle") == "im" and INACTIVE_ALPHA or 1)
 	end
 end
 
-local function OnEditFocusLost(editBox)
-	editBox:SetIgnoreParentAlpha(false)
+local function OnEditFocusGained(editBox)
+	if ns.IsChatHidden() then
+		editBox:EnableMouse(true)
+	end
 end
 
-local function HookEditBoxes()
+local function OnEditBoxIdle(editBox)
+	if ns.IsChatHidden() then
+		HideIdleEditBox(editBox)
+	end
+end
+
+local function ApplyEditBoxes(hidden)
 	ns.ForEachChatFrame(function(frame)
 		local editBox = frame.editBox
-		if editBox and not hookedEditBoxes[editBox] and editBox.SetIgnoreParentAlpha then
+		if not editBox then
+			return
+		end
+		if not hookedEditBoxes[editBox] then
 			hookedEditBoxes[editBox] = true
 			editBox:HookScript("OnEditFocusGained", OnEditFocusGained)
-			editBox:HookScript("OnEditFocusLost", OnEditFocusLost)
+			editBox:HookScript("OnEditFocusLost", OnEditBoxIdle)
+			if editBox.Deactivate then
+				hooksecurefunc(editBox, "Deactivate", OnEditBoxIdle)
+			end
+		end
+		if hidden then
+			HideIdleEditBox(editBox)
+		else
+			RestoreEditBox(editBox)
 		end
 	end)
 end
@@ -117,6 +163,7 @@ local function ApplyChatVisibility(hidden)
 	ns.ForEachChatFrame(function(frame)
 		ns.RefreshTabAlpha(frame)
 	end)
+	ApplyEditBoxes(hidden)
 	appliedHidden = hidden
 end
 
@@ -197,7 +244,6 @@ function HideChat:Init()
 end
 
 function HideChat:Apply()
-	HookEditBoxes()
 	local hidden = ns.IsChatHidden()
 	-- Yeni açılan fısıltı pencereleri de gizlensin diye gizliyken her seferinde baştan uygulanıyor;
 	-- açıkken sadece gizliden açığa geçişte geri alınıyor.
