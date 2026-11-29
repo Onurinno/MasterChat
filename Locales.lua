@@ -14,9 +14,9 @@ ns.L = L
 -- Genel
 L.CONFLICT = "%s is enabled. Master ClearChat styles the default chat window, so it stays off while %s is running. Disable one of them and type /reload."
 L.RESET_DONE = "Settings were reset to their defaults."
-L.SLASH_HELP = "Type /masterchat to open the settings, /masterchat hide to hide or show the chat, /masterchat group for chat groups, /masterchat combatlog to hide or show the Combat Log tab, or /masterchat reset to restore the defaults."
+L.SLASH_HELP = "Type /mcc to open the settings, /mcc hide to hide or show the chat, /mcc group for chat groups, /mcc combatlog to hide or show the Combat Log tab, or /mcc reset to restore the defaults."
 L.COMBAT_LOG_UNDOCKED = "The Combat Log tab can only be hidden while it is docked to the main chat window."
-L.COMBAT_LOG_HIDDEN = "The Combat Log tab is hidden. Type /masterchat combatlog again to bring it back."
+L.COMBAT_LOG_HIDDEN = "The Combat Log tab is hidden. Type /mcc combatlog again to bring it back."
 L.COMBAT_LOG_SHOWN = "The Combat Log tab is visible again."
 L.OPEN_SETTINGS = "Open Master ClearChat settings"
 
@@ -36,7 +36,7 @@ L.SECTION_TIMESTAMPS = "Timestamps"
 
 -- Sekmeler
 L.HIDE_COMBAT_LOG = "Hide the Combat Log tab"
-L.HIDE_COMBAT_LOG_TIP = "Removes the Combat Log tab from the tab row. The log keeps recording in the background; turn this off to get the tab back. You can also toggle it by right-clicking the + button or by typing /masterchat combatlog."
+L.HIDE_COMBAT_LOG_TIP = "Removes the Combat Log tab from the tab row. The log keeps recording in the background; turn this off to get the tab back. You can also toggle it by right-clicking the + button or by typing /mcc combatlog."
 L.MODERN_TABS = "Modern tabs"
 L.MODERN_TABS_TIP = "Replaces the game's tab art with Master ClearChat's see-through tabs. Turn this off to get the original Blizzard tabs back."
 L.TAB_STYLE = "Tab style"
@@ -62,7 +62,7 @@ L.GROUP_NAME_LABEL = "Show the window name when switching"
 L.GROUP_NAME_LABEL_TIP = "When you switch to a grouped window, the group and window name appear over the top line of the chat for two seconds."
 L.CHAT_GROUP_WINDOWS = "Your chat groups"
 L.CHAT_GROUP_CHOOSE = "Manage"
-L.CHAT_GROUP_WINDOWS_TIP = "Create a new chat group, or rename, change or delete one. The same menu opens when you right-click the + button or type /masterchat group."
+L.CHAT_GROUP_WINDOWS_TIP = "Create a new chat group, or rename, change or delete one. The same menu opens when you right-click the + button or type /mcc group."
 L.CHAT_GROUP_MENU = "Chat groups"
 L.CHAT_GROUP_SHOW = "Show groups as dots"
 L.GROUP_CREATE = "Create chat group..."
@@ -98,7 +98,7 @@ L.HISTORY_SEPARATOR = "previous session"
 
 -- Chat'i gizle
 L.HIDE_CHAT_BUTTON = "Show the hide chat button"
-L.HIDE_CHAT_BUTTON_TIP = "Adds an eye button under the corner buttons. Click it to hide the whole chat; the button then moves to the bottom left corner of the screen. Click it again to bring the chat back. You can also type /masterchat hide."
+L.HIDE_CHAT_BUTTON_TIP = "Adds an eye button under the corner buttons. Click it to hide the whole chat; the button then moves to the bottom left corner of the screen. Click it again to bring the chat back. You can also type /mcc hide."
 L.HIDE_CHAT = "Hide chat"
 L.SHOW_CHAT = "Show chat"
 

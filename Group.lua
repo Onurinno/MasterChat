@@ -132,7 +132,7 @@ end
 
 -- Grup menüsü
 -- Intent: Aynı menü üç yerden açılıyor: + butonunun sağ tık menüsü, ayar panelindeki buton ve
--- /masterchat group komutu. En üstte "Grup oluştur", altında mevcut gruplar (düzenle / sil).
+-- /mcc group komutu. En üstte "Grup oluştur", altında mevcut gruplar (düzenle / sil).
 function ns.AddChatGroupEntries(description)
 	description:CreateButton(L.GROUP_CREATE, function()
 		ns.OpenGroupDialog()

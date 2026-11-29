@@ -447,9 +447,13 @@ function ns.ToggleCombatLog()
 	ns.Print(ns.db.hideCombatLog and L.COMBAT_LOG_HIDDEN or L.COMBAT_LOG_SHOWN)
 end
 
-SLASH_MASTERCHAT1 = "/masterchat"
--- Kısa yazım; "/masterchat" uzun.
-SLASH_MASTERCHAT2 = "/mchat"
+-- Intent: Komutlar eklentinin adına (Master ClearChat) uyuyor: kısa /mcc ve uzun /masterclearchat.
+-- Önceki adın komutları (/masterchat, /mchat) eski alışkanlıklar bozulmasın diye çalışmaya devam
+-- ediyor ama yardım metinlerinde geçmiyor.
+SLASH_MASTERCHAT1 = "/mcc"
+SLASH_MASTERCHAT2 = "/masterclearchat"
+SLASH_MASTERCHAT3 = "/masterchat"
+SLASH_MASTERCHAT4 = "/mchat"
 SlashCmdList.MASTERCHAT = function(message)
 	local command = strtrim(message or ""):lower()
 	if command == "reset" then

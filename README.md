@@ -30,11 +30,11 @@ Master ClearChat does not replace the chat. It restyles Blizzard's own chat fram
 
 ## Usage
 
-- `/masterchat` (or the short `/mchat`) opens the settings. You can also find them under Options, AddOns, Master ClearChat.
-- `/masterchat hide` hides or shows the chat.
-- `/masterchat group` creates, edits or deletes chat groups.
-- `/masterchat combatlog` hides or shows the Combat Log tab.
-- `/masterchat reset` restores the defaults.
+- `/mcc` (or the long `/masterclearchat`) opens the settings. You can also find them under Options, AddOns, Master ClearChat.
+- `/mcc hide` hides or shows the chat.
+- `/mcc group` creates, edits or deletes chat groups.
+- `/mcc combatlog` hides or shows the Combat Log tab.
+- `/mcc reset` restores the defaults.
 
 The + button does not create the window by itself on purpose. If addon code starts the game's "new window" flow, the new window's channel lists are marked as written by an addon, and Blizzard's chat code can then fail on hidden names during combat in Midnight. Opening the game's own tab menu keeps the new window fully Blizzard-made.
 
@@ -58,7 +58,7 @@ To publish a release, push a tag such as `v1.0.0` (a tag containing `beta` or `a
 
 ## Türkçe
 
-Master ClearChat, oyunun varsayılan chat penceresini sadeleştiren, saydamlaştıran ve renklendiren bir eklentidir. Chat'i baştan yazmaz, Blizzard'ın kendi pencerelerini giydirir. Bu yüzden oyunun tüm chat özellikleri çalışmaya devam eder. Her özellik ayarlar panelinden açılıp kapatılabilir. Ayarlar için oyunda `/masterchat` yazın.
+Master ClearChat, oyunun varsayılan chat penceresini sadeleştiren, saydamlaştıran ve renklendiren bir eklentidir. Chat'i baştan yazmaz, Blizzard'ın kendi pencerelerini giydirir. Bu yüzden oyunun tüm chat özellikleri çalışmaya devam eder. Her özellik ayarlar panelinden açılıp kapatılabilir. Ayarlar için oyunda `/mcc` yazın.
 
 ## License
 

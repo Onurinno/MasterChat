@@ -44,11 +44,11 @@ Master ClearChat does not replace your chat. It restyles Blizzard's own chat win
 - Optional **hidden scroll bar** and a jump-to-newest arrow that only shows when you scrolled up
 
 ## Usage
-- `/masterchat` or `/mchat` opens the settings (also under Options, AddOns, Master ClearChat)
-- `/mchat hide` hides or shows the chat
-- `/mchat group` creates, edits or deletes chat groups
-- `/mchat combatlog` hides or shows the Combat Log tab
-- `/mchat reset` restores the defaults
+- `/mcc` or `/masterclearchat` opens the settings (also under Options, AddOns, Master ClearChat)
+- `/mcc hide` hides or shows the chat
+- `/mcc group` creates, edits or deletes chat groups
+- `/mcc combatlog` hides or shows the Combat Log tab
+- `/mcc reset` restores the defaults
 
 ## Compatibility
 - **Retail (Midnight)** and **WoW Forever**

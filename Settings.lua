@@ -4,7 +4,7 @@ local L = ns.L
 -- Intent: Ayar paneli oyunun kendi Ayarlar > AddOns ekranına ekleniyor (ayrı bir pencere
 -- çizmiyoruz). Böylece görünüm, arama ve en alttaki "Defaults" düğmesi bedavaya geliyor.
 -- RegisterProxySetting ile her ayarın değeri doğrudan MasterChatDB'den okunup yazılıyor; ayrı
--- bir kopya tutulmadığı için /masterchat reset ile panel hep aynı veriyi gösterir.
+-- bir kopya tutulmadığı için /mcc reset ile panel hep aynı veriyi gösterir.
 -- Renk kutuları Blizzard'ın kendi ayar şablonu (Settings.CreateColorSwatch); değeri "ffRRGGBB"
 -- yazısı olarak okuyup yazıyor. Kullanılan çağrılar oyunun güncel arayüz kaynağında doğrulandı.
 
@@ -130,7 +130,7 @@ function ns:CreateSettings()
 	end
 	-- Intent: Grup oluşturma ve düzenleme ayar panelinden de açılabilsin. Tıklanınca "Grup oluştur"
 	-- ve mevcut grupları içeren menü açılıyor. Aynı menü + butonunun sağ tık menüsünde ve
-	-- /masterchat group komutunda da var.
+	-- /mcc group komutunda da var.
 	-- Buton şablonu yoksa (eski ya da değişmiş istemci) panelin geri kalanı yine de kurulsun.
 	if CreateSettingsButtonInitializer then
 		local chooseWindows = CreateSettingsButtonInitializer(L.CHAT_GROUP_WINDOWS, L.CHAT_GROUP_CHOOSE, function(button)
