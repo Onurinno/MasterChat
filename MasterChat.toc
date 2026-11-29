@@ -4,7 +4,7 @@
 ## Author: Onurinno
 ## Version: @project-version@
 ## Category: Chat
-## IconTexture: InterfaceAddOnsMasterChatMediaogo
+## IconTexture: Interface\AddOns\MasterChat\Media\Logo
 ## SavedVariables: MasterChatDB
 ## SavedVariablesPerCharacter: MasterChatCharDB
 ## X-License: MIT
