@@ -59,8 +59,8 @@ ns.defaults = {
 ns.modules = {}
 
 -- Intent: Klasör ve dosya adı boşluksuz "MasterChat" (WoW eklenti klasörlerinde boşluk kullanılmıyor);
--- oyunda görünen ad "Master Chat".
-ns.DISPLAY_NAME = "Master Chat"
+-- oyunda görünen ad "Master ClearChat".
+ns.DISPLAY_NAME = "Master ClearChat"
 
 ns.MEDIA_PATH = "Interface\\AddOns\\" .. addonName .. "\\Media\\"
 

@@ -7,11 +7,11 @@ A clean, see-through skin for the default chat: modern tabs, chat groups, copy, 
 Aşağıdaki her şey "Description" alanına yapıştırılacak (editörü Markdown'a çevirerek).
 -->
 
-# Master Chat
+# Master ClearChat
 
 **A clean, see-through, colorful skin for the default World of Warcraft chat.**
 
-Master Chat does not replace your chat. It restyles Blizzard's own chat windows, so links, channels, whisper tabs, Edit Mode and every other built-in chat feature keep working exactly as before. Every change can be turned on or off in the settings.
+Master ClearChat does not replace your chat. It restyles Blizzard's own chat windows, so links, channels, whisper tabs, Edit Mode and every other built-in chat feature keep working exactly as before. Every change can be turned on or off in the settings.
 
 ## Features
 
@@ -44,7 +44,7 @@ Master Chat does not replace your chat. It restyles Blizzard's own chat windows,
 - Optional **hidden scroll bar** and a jump-to-newest arrow that only shows when you scrolled up
 
 ## Usage
-- `/masterchat` or `/mchat` opens the settings (also under Options, AddOns, Master Chat)
+- `/masterchat` or `/mchat` opens the settings (also under Options, AddOns, Master ClearChat)
 - `/mchat hide` hides or shows the chat
 - `/mchat group` creates, edits or deletes chat groups
 - `/mchat combatlog` hides or shows the Combat Log tab
@@ -52,7 +52,7 @@ Master Chat does not replace your chat. It restyles Blizzard's own chat windows,
 
 ## Compatibility
 - **Retail (Midnight)** and **WoW Forever**
-- Built to respect the game's protected UI: Master Chat never calls Blizzard's own window creation or tab ordering code, so it stays safe with Midnight's combat chat rules. In gamepad mode on WoW Forever it uses its own small panel instead of Blizzard menus.
+- Built to respect the game's protected UI: Master ClearChat never calls Blizzard's own window creation or tab ordering code, so it stays safe with Midnight's combat chat rules. In gamepad mode on WoW Forever it uses its own small panel instead of Blizzard menus.
 - Turns itself off when **Chattynator** is enabled, because both addons move the same chat buttons.
 
 ## Feedback

@@ -1,4 +1,4 @@
-# Master Chat
+# Master ClearChat
 
 ## 1.0.0
 
