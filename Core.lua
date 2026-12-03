@@ -56,6 +56,18 @@ ns.defaults = {
 	timestampFormat = "hms_styled",
 	-- Kumanda (Controller.lua)
 	controllerNavigation = true,
+	-- Ekranda büyük mesajlar (ScreenMessages.lua). Oyuncunun isteği: fısıltı ve Battle.net
+	-- fısıltısı açık gelsin; grup kanalları kalabalık olabildiği için kapalı. Konum ekran
+	-- yüksekliğinin yüzdesi (üstten), süre saniye, boy punto.
+	popupMessages = true,
+	popupWhisper = true,
+	popupBNWhisper = true,
+	popupParty = false,
+	popupRaid = false,
+	popupInstance = false,
+	popupDuration = 8,
+	popupFontSize = 22,
+	popupPosition = 0.4,
 	-- Ayar değil, hatırlatma: kumanda modundaki chat stili ipucu girişte bir kez yazıldı mı.
 	chatStyleTipShown = false,
 }

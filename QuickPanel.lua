@@ -27,11 +27,18 @@ local BACKGROUND_COLOR = { 0.05, 0.06, 0.08, 0.95 }
 local TIP_COLOR = { 1, 0.82, 0.25 }
 
 -- Panelden tek tıkla açılıp kapatılabilen ayarlar; geri kalanı Blizzard'ın Ayarlar menüsünde.
+-- available: isteğe bağlı; false dönerse satır gösterilmiyor.
+-- Intent: Ekranda büyük mesajlar kumandacının özelliği (ScreenMessages.lua) ve bu panel
+-- kumandayla açılan tek menü; oyuncu özelliği oyunun Ayarlar menüsüne gitmeden açıp kapatabilsin.
+-- Kumanda arayüzü olmayan istemcide satır yok.
 local TOGGLES = {
 	{ key = "hideCombatLog", label = "HIDE_COMBAT_LOG" },
 	{ key = "showTimestamps", label = "SHOW_TIMESTAMPS" },
 	{ key = "coloredTabs", label = "COLORED_TABS" },
 	{ key = "chatGroup", label = "CHAT_GROUP_SHOW" },
+	{ key = "popupMessages", label = "POPUP_MESSAGES_SHORT", available = function()
+		return ns.HasGamepadUI()
+	end },
 }
 
 local panel
@@ -151,15 +158,22 @@ local function Layout()
 	end
 
 	y = y - 6
-	for index, toggle in ipairs(TOGGLES) do
-		local check = GetCheck(index)
-		check:ClearAllPoints()
-		check:SetPoint("TOPLEFT", PADDING - 4, y)
-		check.settingKey = toggle.key
-		check.Text:SetText(L[toggle.label])
-		check:SetChecked(ns.db[toggle.key] and true or false)
-		check:Show()
-		y = y - CHECK_SIZE
+	local shownChecks = 0
+	for _, toggle in ipairs(TOGGLES) do
+		if not toggle.available or toggle.available() then
+			shownChecks = shownChecks + 1
+			local check = GetCheck(shownChecks)
+			check:ClearAllPoints()
+			check:SetPoint("TOPLEFT", PADDING - 4, y)
+			check.settingKey = toggle.key
+			check.Text:SetText(L[toggle.label])
+			check:SetChecked(ns.db[toggle.key] and true or false)
+			check:Show()
+			y = y - CHECK_SIZE
+		end
+	end
+	for index = shownChecks + 1, #checks do
+		checks[index]:Hide()
 	end
 
 	y = y - 8

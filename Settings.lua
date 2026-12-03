@@ -76,6 +76,14 @@ local function FormatPercent(value)
 	return ("%d%%"):format(math.floor(value * 100 + 0.5))
 end
 
+local function FormatSeconds(value)
+	return L.POPUP_SECONDS:format(math.floor(value + 0.5))
+end
+
+local function FormatNumber(value)
+	return ("%d"):format(math.floor(value + 0.5))
+end
+
 local function FormatPixels(value)
 	return ("%d px"):format(value)
 end
@@ -195,9 +203,31 @@ function ns:CreateSettings()
 	-- Normal oyunda (retail) bu kumanda katmanı (InputUtil) yok; işe yaramayacak bölümü hiç
 	-- kurmuyoruz. Açıklaması tuş atama yolunu ve Master Controller'daki yerini de söylüyor;
 	-- kumandacı bunu başka bir yerden bulamazdı.
-	if type(InputUtil) == "table" and type(InputUtil.IsGamepadUIEnabled) == "function" then
+	if ns.HasGamepadUI() then
 		AddHeader(L.SECTION_CONTROLLER)
 		AddCheckbox("controllerNavigation", L.CONTROLLER_NAVIGATION, L.CONTROLLER_NAVIGATION_TIP)
+
+		-- Intent: Ekranda büyük mesajlar da sadece kumanda arayüzünde çalışıyor (ScreenMessages.lua);
+		-- aynı koşulun içinde kendi başlığıyla duruyor. Ana anahtar kapalıyken alttakiler gri.
+		-- Önizleme düğmesi örnek kartları ayar panelinin üstünde gösteriyor; oyuncu boyu ve yeri
+		-- kimse ona yazmadan deneyebilsin.
+		AddHeader(L.SECTION_SCREEN_MESSAGES)
+		local popups = AddCheckbox("popupMessages", L.POPUP_MESSAGES, L.POPUP_MESSAGES_TIP)
+		DependsOn(AddCheckbox("popupWhisper", L.POPUP_WHISPER, L.POPUP_WHISPER_TIP), popups, "popupMessages")
+		DependsOn(AddCheckbox("popupBNWhisper", L.POPUP_BN_WHISPER, L.POPUP_BN_WHISPER_TIP), popups, "popupMessages")
+		DependsOn(AddCheckbox("popupParty", L.POPUP_PARTY, L.POPUP_PARTY_TIP), popups, "popupMessages")
+		DependsOn(AddCheckbox("popupRaid", L.POPUP_RAID, L.POPUP_RAID_TIP), popups, "popupMessages")
+		DependsOn(AddCheckbox("popupInstance", L.POPUP_INSTANCE, L.POPUP_INSTANCE_TIP), popups, "popupMessages")
+		DependsOn(AddSlider("popupDuration", L.POPUP_DURATION, L.POPUP_DURATION_TIP, 3, 30, 1, FormatSeconds), popups, "popupMessages")
+		DependsOn(AddSlider("popupFontSize", L.POPUP_FONT_SIZE, L.POPUP_FONT_SIZE_TIP, 14, 36, 1, FormatNumber), popups, "popupMessages")
+		DependsOn(AddSlider("popupPosition", L.POPUP_POSITION, L.POPUP_POSITION_TIP, 0.05, 0.8, 0.05, FormatPercent), popups, "popupMessages")
+		if CreateSettingsButtonInitializer then
+			local preview = CreateSettingsButtonInitializer(L.POPUP_PREVIEW, L.POPUP_PREVIEW_BUTTON, function()
+				ns.PreviewScreenMessages()
+			end, L.POPUP_PREVIEW_TIP, true)
+			Settings.RegisterInitializer(category, preview)
+			DependsOn(preview, popups, "popupMessages")
+		end
 	end
 
 	Settings.RegisterAddOnCategory(category)

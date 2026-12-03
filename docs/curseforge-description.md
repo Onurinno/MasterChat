@@ -49,6 +49,7 @@ Master ClearChat does not replace your chat. It restyles Blizzard's own chat win
 - **Key bindings** under Options, Key Bindings, AddOns, Master ClearChat: hide or show the chat, open the Master ClearChat menu
 - **Master Controller** users find every chat action under **Tools, Master ClearChat**: type in chat, reply, scroll up and down, jump to the newest message, hide the chat and the Master ClearChat menu
 - Tip: in controller mode the game keeps the input box open after you send, until you press B or Esc. To close it after every message, set **Options, Social, Chat Style** to **Classic**
+- **Messages big on the screen**: incoming whispers and Battle.net whispers also show in large text in the middle of the screen, sender in class color, and fade out after a few seconds. Party, raid and instance chat can be added in the settings. Time on screen, text size and position are adjustable, with a Preview button
 
 ## Usage
 - `/mcc` or `/masterclearchat` opens the settings (also under Options, AddOns, Master ClearChat)

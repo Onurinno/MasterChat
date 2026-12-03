@@ -28,10 +28,18 @@ ns:RegisterModule(Controller)
 -- Kumanda modu
 -------------------------------------------------------------------------------
 
+-- Intent: İstemcinin kumanda arayüzü var mı (WoW Forever'da var). Ayar panelindeki kumanda
+-- bölümü ve hızlı paneldeki kumandaya özel satırlar buna bakıyor; kumanda arayüzü olmayan
+-- istemcide işe yaramayacak seçenek gösterilmiyor.
+function ns.HasGamepadUI()
+	return type(InputUtil) == "table" and type(InputUtil.IsGamepadUIEnabled) == "function"
+end
+
+-- Kaynak (Gethe/wow-ui-source, forever dalı, Blizzard_SharedXML/Mainline/InputUtil.lua):
+-- IsGamepadUIEnabled = C_InputInterfaceStyle.GetCurrentStyle() == Enum.InputDeviceInterfaceType.Gamepad.
+-- Yani kumandanın takılı olması değil, oyunun "kumanda arayüzü" ayarı.
 function ns.IsGamepadUI()
-	return type(InputUtil) == "table"
-		and type(InputUtil.IsGamepadUIEnabled) == "function"
-		and InputUtil.IsGamepadUIEnabled() == true
+	return ns.HasGamepadUI() and InputUtil.IsGamepadUIEnabled() == true
 end
 
 -- Intent: Kumanda gezinmesi ayardan kapatılabiliyor. Başka bir kumanda eklentisi aynı tuşları
