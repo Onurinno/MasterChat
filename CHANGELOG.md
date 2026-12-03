@@ -1,11 +1,11 @@
 # Master ClearChat
 
-## 1.1.0 (unreleased)
+## 1.1.0
 
 ### Controller (WoW Forever)
 - Messages big on the screen: while the game's controller mode is on, incoming whispers and Battle.net whispers also show in large text in the middle of the screen, with the sender's name in class color and the text in the chat color. Each message fades out after a few seconds, up to four at once, newest on top. Your own messages don't show
 - Pick what shows in Options, AddOns, Master ClearChat, Messages on screen: whispers and Battle.net whispers (on by default), party, raid and instance chat (off by default). Raid warnings are left out because the game already shows them big
-- Adjustable time on screen, text size and distance from the top, and a Preview button to try them
+- Adjustable time on screen, text size and distance from the top (a quarter of the way down at first, below the breath timer), and a Preview button to try them
 - The Master ClearChat menu (`/mcc menu`) can turn the feature on or off
 
 ## 1.0.0
