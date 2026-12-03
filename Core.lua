@@ -67,7 +67,9 @@ ns.defaults = {
 	popupInstance = false,
 	popupDuration = 8,
 	popupFontSize = 22,
-	popupPosition = 0.4,
+	-- Ailenin ortak yerleşim planı (Master Controller docs/yerlesim, 2026-12-03): orta üst,
+	-- nefes sayacının altı; %25 kaydırıcının adımına oturuyor (plan %23 diyor).
+	popupPosition = 0.25,
 	-- Ayar değil, hatırlatma: kumanda modundaki chat stili ipucu girişte bir kez yazıldı mı.
 	chatStyleTipShown = false,
 }
