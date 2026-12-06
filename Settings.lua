@@ -230,6 +230,46 @@ function ns:CreateSettings()
 		end
 	end
 
+	-- Intent: Fısıltı mektupları (Letters.lua) fareyle kullanılan bir özellik; iki arayüz
+	-- kipinde de çalıştığı için kumanda koşulunun dışında, kendi başlığıyla duruyor. Boy
+	-- kayıtta ayrı tabloda durduğu için (letterPlace) kaydırıcının okuma / yazma fonksiyonları
+	-- mektup modülününkiler. İki düğme ayar penceresi açıkken ekranda bir şey gösteriyor;
+	-- açıklamaları pencereyi kapatmayı söylüyor (pencereyi eklenti kodundan kapatmıyoruz:
+	-- QuickPanel.lua'daki gerekçe).
+	AddHeader(L.SECTION_LETTERS)
+	local letters = AddCheckbox("whisperLetters", L.LETTERS_ENABLE, L.LETTERS_ENABLE_TIP)
+	do
+		local setting = Settings.RegisterProxySetting(
+			category,
+			"MASTERCHAT_LETTERSCALE",
+			Settings.VarType.Number,
+			L.LETTERS_SCALE,
+			1,
+			function()
+				return ns.Letters.GetScale()
+			end,
+			function(value)
+				ns.Letters.SetScale(value)
+			end
+		)
+		local options = Settings.CreateSliderOptions(0.6, 1.8, 0.05)
+		options:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, FormatPercent)
+		local _, scale = Settings.CreateSlider(category, setting, options, L.LETTERS_SCALE_TIP)
+		DependsOn(scale, letters, "whisperLetters")
+	end
+	if CreateSettingsButtonInitializer then
+		local move = CreateSettingsButtonInitializer(L.LETTERS_MOVE, L.LETTERS_MOVE_BUTTON, function()
+			ns.MoveLetters()
+		end, L.LETTERS_MOVE_TIP, true)
+		Settings.RegisterInitializer(category, move)
+		DependsOn(move, letters, "whisperLetters")
+		local sample = CreateSettingsButtonInitializer(L.LETTERS_PREVIEW, L.LETTERS_PREVIEW_BUTTON, function()
+			ns.PreviewLetter()
+		end, L.LETTERS_PREVIEW_TIP, true)
+		Settings.RegisterInitializer(category, sample)
+		DependsOn(sample, letters, "whisperLetters")
+	end
+
 	Settings.RegisterAddOnCategory(category)
 	ns.settingsCategory = category
 end

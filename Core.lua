@@ -70,6 +70,9 @@ ns.defaults = {
 	-- Ailenin ortak yerleşim planı (Master Controller docs/yerlesim, 2026-12-03): orta üst,
 	-- nefes sayacının altı; %25 kaydırıcının adımına oturuyor (plan %23 diyor).
 	popupPosition = 0.25,
+	-- Fısıltı mektupları (Letters.lua). Oyuncunun isteği "opsiyonel"; oyunda görülmeden
+	-- varsayılan yapılmıyor, kapalı geliyor. Yer ve boy ayrı tabloda (letterPlace, InitDB).
+	whisperLetters = false,
 	-- Ayar değil, hatırlatma: kumanda modundaki chat stili ipucu girişte bir kez yazıldı mı.
 	chatStyleTipShown = false,
 }
@@ -323,6 +326,8 @@ function ns:ResetToDefaults()
 	end
 	self.db.windowColors = {}
 	self.db.groups = {}
+	-- Mektupların yeri ve boyu (iki arayüz kipinin kaydı da bu tablonun içinde).
+	self.db.letterPlace = {}
 	self:ApplyAll()
 end
 
@@ -367,6 +372,10 @@ local function InitDB()
 	if type(db.inputHistory) ~= "table" then
 		db.inputHistory = {}
 	end
+	-- Fısıltı mektuplarının yeri ve boyu (Letters.lua): { x, y, scale }; boşken sohbetin üstü.
+	if type(db.letterPlace) ~= "table" then
+		db.letterPlace = {}
+	end
 	-- Intent: Bir önceki sürümde tek, isimsiz bir grup vardı (groupMembers). İçinde pencere varsa
 	-- "Group 1" adıyla yeni gruplar listesine taşınıyor ki kurulan grup kaybolmasın.
 	if type(db.groupMembers) == "table" then
@@ -385,6 +394,10 @@ local function InitDB()
 	end
 	if type(MasterChatCharDB.chatHistory) ~= "table" then
 		MasterChatCharDB.chatHistory = {}
+	end
+	-- Fısıltı mektupları: konuşmalar karaktere özel (Letters.lua).
+	if type(MasterChatCharDB.letters) ~= "table" then
+		MasterChatCharDB.letters = {}
 	end
 	ns.charDB = MasterChatCharDB
 end
@@ -486,6 +499,10 @@ SlashCmdList.MASTERCHAT = function(message)
 	elseif command == "group" then
 		-- Menü fare imlecinin olduğu yerde açılıyor.
 		ns.OpenChatGroupMenu(UIParent)
+	elseif command == "letters" then
+		-- Fısıltı mektuplarının yerini ayarla (Letters.lua): ailenin düzenleme kipi ya da kendi
+		-- taşıma kipimiz.
+		ns.MoveLetters()
 	elseif command == "menu" then
 		-- Master ClearChat'in kendi hızlı paneli; kumandayla da kullanılıyor (QuickPanel.lua).
 		MasterClearChat.ToggleMenu()

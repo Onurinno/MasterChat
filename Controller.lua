@@ -342,6 +342,9 @@ local CONTROLLER_ACTIONS = {
 	CommandAction("MC_NEWEST", "CHATBOTTOM", "Interface\\Icons\\misc_arrowdown"),
 	ClickAction("MC_TOGGLE_CHAT", "MasterChatHideButton", ns.MEDIA_PATH .. "IconEyeOff"),
 	ClickAction("MC_MENU", "MasterChatMenuButton", ns.MEDIA_PATH .. "Logo"),
+	-- Düğme Letters.lua'da (o dosya bundan sonra yükleniyor; Master Controller düğmeyi adıyla
+	-- tuşları bağlarken, girişte arıyor).
+	ClickAction("MC_LETTER", "MasterChatLetterButton", ns.MEDIA_PATH .. "IconLetter"),
 }
 
 local function IsActive()

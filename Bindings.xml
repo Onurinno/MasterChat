@@ -12,4 +12,8 @@
 	<Binding name="MASTERCLEARCHAT_MENU" category="ADDONS">
 		MasterClearChat.ToggleMenu()
 	</Binding>
+	<!-- Fısıltı mektupları (Letters.lua): okunmamış en yeni zarfı açar, açık pencereyi kapatır. -->
+	<Binding name="MASTERCLEARCHAT_LETTER" category="ADDONS">
+		MasterClearChat.ToggleLetter()
+	</Binding>
 </Bindings>

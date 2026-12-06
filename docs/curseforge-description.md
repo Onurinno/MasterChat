@@ -36,6 +36,13 @@ Master ClearChat does not replace your chat. It restyles Blizzard's own chat win
 - **Keep recent messages**: the last 20 to 200 lines of each window come back after a reload or the next login (per character)
 - **Timestamps** in several formats, off by default
 
+### Whisper letters (optional)
+- Each whisper and Battle.net whisper conversation becomes a **small envelope** that drops in above the chat, one per person, with an unread count
+- **Click** it to open the conversation in a small window with its own reply box; click again to fold it back
+- **Drag** it anywhere, or **drop it on the chat** to dock it as a tab at the end of the tab row
+- **Right-click** closes it for good. Letters are kept per character across reloads and logins
+- Off by default; turn it on in the settings. Whispers still show in the chat as usual
+
 ### Window
 - **See-through background** with adjustable opacity
 - **Modern input box** whose border takes the color of the current chat type
@@ -56,6 +63,7 @@ Master ClearChat does not replace your chat. It restyles Blizzard's own chat win
 - `/mcc hide` hides or shows the chat
 - `/mcc group` creates, edits or deletes chat groups
 - `/mcc menu` opens the quick menu
+- `/mcc letters` moves the spot where whisper letters arrive
 - `/mcc combatlog` hides or shows the Combat Log tab
 - `/mcc reset` restores the defaults
 

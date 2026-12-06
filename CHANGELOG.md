@@ -1,5 +1,18 @@
 # Master ClearChat
 
+## 1.2.0
+
+### Whisper letters (optional, off by default)
+- Turn it on under Options, AddOns, Master ClearChat, Whisper letters. Every whisper and Battle.net whisper conversation then becomes a small envelope that drops in above the chat, one per person, with the sender's name and an unread count
+- Click an envelope to open the conversation in a small window with its own reply box. Click it again to fold it back into the envelope
+- Drag an envelope anywhere on the screen and it stays there. Holding the mouse button never opens it; only a click does. Drop it next to the row to put it back
+- Drop an envelope on the chat to dock it as a tab at the end of the tab row. A docked conversation opens in place of the chat and closes when you pick another tab. Drag the tab off the chat to get the envelope back
+- Right-click closes a conversation for good
+- Letters are kept per character across reloads and logins
+- Where letters arrive and how big they are can be changed: with another Master add-on installed, in their shared edit mode (separately for controller and mouse and keyboard mode); otherwise with the Move button in the settings or `/mcc letters`
+- A key binding and a Master Controller action open or close the newest letter
+- Whispers still show in the chat as usual. Messages the game hides from add-ons during boss fights don't get a letter
+
 ## 1.1.0
 
 ### Controller (WoW Forever)

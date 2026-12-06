@@ -104,6 +104,27 @@ const slashDistance = (x, y) => distanceToSegment(x, y, 5, 27, 27, 5);
 const iconEyeOff = (x, y) => (iconEye(x, y) && slashDistance(x, y) > 3.4) || slashDistance(x, y) <= 1.5;
 
 
+// Mektup ikonları (Letters.lua, fısıltı mektupları). Kapalı zarf: yuvarlak köşeli gövde, kapak
+// çizgisi delik olarak bırakıldı ki tek renkte de "zarf" diye okunsun. Açık zarf (konuşma
+// penceresi açıkken): ağzı V şeklinde açık cep ve içinden çıkan, iki satır yazılı kâğıt; kâğıtla
+// cebin arasında ince bir boşluk var.
+const letterBody = (x, y) => insideRounded(x, y, 2, 6, 30, 26, 3.5);
+const letterFlap = (x, y) =>
+  Math.min(distanceToSegment(x, y, 3.5, 8.5, 16, 18.5), distanceToSegment(x, y, 28.5, 8.5, 16, 18.5)) <= 1.2;
+const iconLetter = (x, y) => letterBody(x, y) && !letterFlap(x, y);
+
+const OPEN_MOUTH = [[2, 11.5], [30, 11.5], [16, 22]];
+const openPocket = (x, y) => insideRounded(x, y, 2, 12, 30, 29, 3.5) && !insideTriangle(x, y, ...OPEN_MOUTH);
+const openEdge = (x, y) =>
+  Math.min(distanceToSegment(x, y, 2, 11.5, 16, 22), distanceToSegment(x, y, 30, 11.5, 16, 22));
+const openLines = (x, y) => insideRounded(x, y, 10.5, 6.5, 21.5, 8.5, 1) || insideRounded(x, y, 10.5, 11, 21.5, 13, 1);
+const openPaper = (x, y) =>
+  insideRounded(x, y, 7, 2.5, 25, 24, 1.8) &&
+  (y < 12 || insideTriangle(x, y, ...OPEN_MOUTH)) &&
+  openEdge(x, y) > 1.3 &&
+  !openLines(x, y);
+const iconLetterOpen = (x, y) => openPocket(x, y) || openPaper(x, y);
+
 function writeTGA(file, shape) {
   const header = Buffer.alloc(18);
   header[2] = 2; // sıkıştırılmamış, gerçek renk
@@ -147,3 +168,5 @@ writeTGA("CapsuleBorder.tga", capsuleBorder);
 writeTGA("IconFriends.tga", iconFriends);
 writeTGA("IconEye.tga", iconEye);
 writeTGA("IconEyeOff.tga", iconEyeOff);
+writeTGA("IconLetter.tga", iconLetter);
+writeTGA("IconLetterOpen.tga", iconLetterOpen);

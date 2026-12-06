@@ -29,4 +29,5 @@ TextCopy.lua
 QuickPanel.lua
 Timestamps.lua
 ScreenMessages.lua
+Letters.lua
 Settings.lua

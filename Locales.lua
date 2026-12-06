@@ -14,7 +14,7 @@ ns.L = L
 -- Genel
 L.CONFLICT = "%s is enabled. Master ClearChat styles the default chat window, so it stays off while %s is running. Disable one of them and type /reload."
 L.RESET_DONE = "Settings were reset to their defaults."
-L.SLASH_HELP = "Type /mcc to open the settings, /mcc hide to hide or show the chat, /mcc group for chat groups, /mcc menu for the quick menu, /mcc combatlog to hide or show the Combat Log tab, or /mcc reset to restore the defaults."
+L.SLASH_HELP = "Type /mcc to open the settings, /mcc hide to hide or show the chat, /mcc group for chat groups, /mcc menu for the quick menu, /mcc letters to move the whisper letters, /mcc combatlog to hide or show the Combat Log tab, or /mcc reset to restore the defaults."
 L.COMBAT_LOG_UNDOCKED = "The Combat Log tab can only be hidden while it is docked to the main chat window."
 L.COMBAT_LOG_HIDDEN = "The Combat Log tab is hidden. Type /mcc combatlog again to bring it back."
 L.COMBAT_LOG_SHOWN = "The Combat Log tab is visible again."
@@ -123,11 +123,13 @@ L.MC_PAGE_DOWN = "Scroll chat down"
 L.MC_NEWEST = "Jump to the newest message"
 L.MC_TOGGLE_CHAT = "Hide or show the chat"
 L.MC_MENU = "Master ClearChat menu"
+L.MC_LETTER = "Open or close the newest whisper letter"
 
 -- Oyunun tuş atama menüsü (Bindings.xml). Oyun bu adları global olarak arıyor.
 BINDING_HEADER_MASTERCLEARCHAT = "Master ClearChat"
 BINDING_NAME_MASTERCLEARCHAT_TOGGLECHAT = L.MC_TOGGLE_CHAT
 BINDING_NAME_MASTERCLEARCHAT_MENU = L.MC_MENU
+BINDING_NAME_MASTERCLEARCHAT_LETTER = L.MC_LETTER
 
 -- Ekranda büyük mesajlar (ScreenMessages.lua)
 L.SECTION_SCREEN_MESSAGES = "Messages on screen"
@@ -167,6 +169,37 @@ L.POPUP_SAMPLE_BN_WHISPER = "I'm online now, join me when you're done."
 L.POPUP_SAMPLE_PARTY = "Ready? Pulling in five seconds."
 L.POPUP_SAMPLE_RAID = "Stack on {rt1} after the first phase."
 L.POPUP_SAMPLE_INSTANCE = "Thanks for the group, see you next time."
+
+-- Fısıltı mektupları (Letters.lua)
+L.SECTION_LETTERS = "Whisper letters"
+L.LETTERS_ENABLE = "Turn whispers into letters"
+L.LETTERS_ENABLE_TIP = "When someone whispers you (in game or over Battle.net), a small envelope drops in above the chat, one per person. Click it to open the conversation in a small window and reply there; click it again to fold it back into the envelope. Drag the envelope anywhere, or drop it on the chat to dock it as a tab at the end of the tab row; a docked conversation opens in place of the chat. Drag the tab off the chat to get the envelope back. Right-click closes it for good.\n\nWhispers still show in the chat as usual. Letters are kept per character when you reload or log out. Messages the game hides from addons (during boss fights in Midnight) can't be read, so they don't get a letter."
+L.LETTERS_SCALE = "Letter size"
+L.LETTERS_SCALE_TIP = "How big the envelopes are."
+L.LETTERS_MOVE = "Where letters arrive"
+L.LETTERS_MOVE_BUTTON = "Move"
+L.LETTERS_MOVE_TIP = "Shows a sample envelope where new letters arrive, so you can drag it to another spot. With a Master add-on installed (Master Controller, Master Bars...), this opens their shared edit mode with the letters selected. You can also type /mcc letters. Close this window to see the envelope."
+L.LETTERS_PREVIEW = "Try it"
+L.LETTERS_PREVIEW_BUTTON = "Sample letter"
+L.LETTERS_PREVIEW_TIP = "Drops in a sample letter so you can try clicking, dragging and closing it. Nothing is sent to anyone. Close this window to see it."
+L.LETTERS_OFF_HINT = "Whisper letters are turned off. Turn them on in the Master ClearChat settings first."
+L.LETTERS_EDIT_TITLE = "Whisper letters"
+L.LETTERS_MOVER_HINT = "Drag: move   Click: done   Right-click: default spot"
+L.LETTERS_MOVER_START = "Drag the sample envelope to where new letters should arrive. Click it when you are done; right-click puts it back above the chat."
+L.LETTERS_TAG_WHISPER = "Whisper"
+L.LETTERS_TAG_BN_WHISPER = "Battle.net"
+L.LETTERS_YOU = "You"
+L.LETTERS_REPLY = "Reply..."
+L.LETTERS_CENSORED = "(The game is holding this message back. You can show it from the chat.)"
+L.LETTERS_TIP_CLICK = "Click: open or close the conversation"
+L.LETTERS_TIP_DRAG = "Drag: move it. Drop it on the chat to dock it as a tab"
+L.LETTERS_TIP_DRAG_TAB = "Drag it off the chat to turn it back into a letter"
+L.LETTERS_TIP_RIGHT = "Right-click: close this conversation for good"
+L.LETTERS_DROP_HINT = "Drop here to dock it as a tab"
+L.LETTERS_SEND_FAILED = "The message could not be sent from the letter. Your text is still in the box."
+L.LETTERS_SEND_LOCKED = "The game is restricting chat for addons right now, so the letter can't send. Reply from the chat instead; your text is still in the box."
+L.LETTERS_SAMPLE_NAME = "Sample"
+L.LETTERS_SAMPLE_TEXT = "Hi! This is what a whisper looks like as a letter."
 
 -- Sekme renkleri
 L.COLOR_GENERAL = "General"
