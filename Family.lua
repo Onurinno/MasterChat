@@ -67,6 +67,21 @@ function Family.IsRegistered()
 	return registered
 end
 
+-- Intent (yayın öncesi denetim, 2026-12-07; ailenin eski sürümlerinin çekirdeğiyle denendi):
+-- ailenin 2 Aralık 2026'dan eski sürümünde (Master Controller 0.4.0, çekirdek 2) kayıt kapıları
+-- var ama ortak pencere yok (Settings.OpenAddon yok, pencere MC'nin kendi penceresi). Kayıt
+-- girişten önce yapıldığı için o an bilinemiyor; Master ClearChat'i güncelleyip aileyi eski
+-- bırakan oyuncuda oyunun panelinde sadece yönlendirme kalıyor, /mcc de hiçbir yere
+-- varmıyordu. Girişten sonra (pencere kurulmuş olmalı) bakılır: açamayacağımız bir pencereye
+-- kaydolduysak kayıt yok sayılır, çağıran oyunun panelini tam kurar ve komut, menü, hızlı panel
+-- oraya gider. Dönüş: ayarlar ortak pencerede mi.
+function Family.Confirm()
+	if registered and not SharedSettings() then
+		registered = false
+	end
+	return registered
+end
+
 -- Intent: Oyunun ayar panelini kurmadan önce (Core.lua, ADDON_LOADED) ailenin yüklenip
 -- yüklenmeyeceğini bilmek gerekiyor: yüklenecekse oyunun paneline sadece bir yönlendirme
 -- konuyor. Çekirdek zaten yüklüyse cevap belli; değilse oyunun eklenti listesine bakılıyor:

@@ -52,7 +52,10 @@ if (fs.existsSync(luaparsePath)) {
 const FILES = ["Locales.lua", "Core.lua", "Controller.lua", "Letters.lua", "FamilyLocales.lua", "Family.lua"];
 
 // Çekirdeğin dosyaları, MasterCore.xml'deki sırayla.
-const CORE_DIR = need(path.join(SIBLING, "MasterCore"), "Ortak çekirdek (MasterCore)");
+// Intent: Yayından önce ailenin ESKİ sürümleriyle de denenebilsin (oyuncu Master ClearChat'i
+// güncelleyip ailenin geri kalanını eski bırakabilir): MCC_CORE_DIR başka bir çekirdek
+// klasörünü gösterir (ör. `git archive v0.8.0 MasterCore` ile çıkarılmış kopya).
+const CORE_DIR = need(process.env.MCC_CORE_DIR || path.join(SIBLING, "MasterCore"), "Ortak çekirdek (MasterCore)");
 const CORE_FILES = [...fs.readFileSync(path.join(CORE_DIR, "MasterCore.xml"), "utf8")
   .replace(/<!--[\s\S]*?-->/g, "")
   .matchAll(/<Script\s+file="([^"]+)"/g)].map((match) => match[1]);
@@ -102,4 +105,7 @@ scenario([[MOCK, "wowmock.lua"], ...coreMocks, here("smoke-mocks.lua"), here("sm
   CORE_FILES,
   CORE_SOURCES: CORE_FILES.map((file) => fs.readFileSync(path.join(CORE_DIR, file.split("\\").join(path.sep)), "utf8")),
 });
+// Ailenin ortak penceresi olmayan eski bir sürümü kuruluyken ayarlar oyunun panelinde kalmalı.
+console.log("-- aile var ama eski (ortak pencere yok)");
+scenario([[MOCK, "wowmock.lua"], here("smoke-mocks.lua"), here("smoke-oldcore.lua")], addon);
 console.log("DUMAN TESTİ GEÇTİ");

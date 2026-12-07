@@ -458,12 +458,19 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1)
 		end
 	elseif event == "PLAYER_LOGIN" then
 		if ns.settingsDeferred then
-			ns.settingsDeferred = nil
-			if ns.Family.IsRegistered() then
-				ns:CreateSettingsPointer()
-			else
-				ns:CreateSettings()
-			end
+			-- Intent: Karar bir kare sonra verilir. Ailenin penceresi de girişte kuruluyor ve
+			-- hangi eklentinin giriş olayını önce aldığı belli değil; ayrıca ailenin eski bir
+			-- sürümünde kayıt tutmuş ama açabileceğimiz ortak pencere olmayabilir
+			-- (Family.Confirm). Ancak pencere gerçekten açılabiliyorsa oyunun paneline
+			-- yönlendirme konur; yoksa panel tam kurulur.
+			C_Timer.After(0, function()
+				ns.settingsDeferred = nil
+				if ns.Family.Confirm() then
+					ns:CreateSettingsPointer()
+				else
+					ns:CreateSettings()
+				end
+			end)
 		end
 		OnLogin()
 		if ns.active then
