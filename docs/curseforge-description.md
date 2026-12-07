@@ -41,6 +41,7 @@ Master ClearChat does not replace your chat. It restyles Blizzard's own chat win
 - **Click** it to open the conversation in a small window with its own reply box; click again to fold it back
 - **Drag** it anywhere, or **drop it on the chat** to dock it as a tab at the end of the tab row
 - **Right-click** closes it for good. Letters are kept per character across reloads and logins
+- A hand-painted envelope with a wax seal in the chat color (pink for whispers, teal for Battle.net); it tumbles in when it arrives and opens its flap with the conversation
 - Off by default; turn it on in the settings. Whispers still show in the chat as usual
 
 ### Window

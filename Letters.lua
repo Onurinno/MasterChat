@@ -85,13 +85,42 @@ local MEDIA = ns.MEDIA_PATH
 
 -- Zarfın hücresi: üstte ikon, altında gönderenin adı. Ölçüler UIParent birimi, boy 1 iken.
 local CELL_W, CELL_H = 48, 50
-local ICON_SIZE = 34
+local ICON_SIZE = 42
 local CELL_GAP = 6
+
+-- Intent (oyuncu, 2026-12-07: "mektup ikonu ve mektup animasyonu işi için higgsfielddan
+-- faydalanalım"): zarfın resmi Higgsfield ile üretilen iki sayfadan geliyor; her sayfa sekiz
+-- kare (4 sütun x 2 satır, 128'lik kareler), tools/make-letter-art.py kaynak GIF'lerden kurar.
+--   open    kapalı zarftan (1. kare) açık zarfa (8. kare): kapak mühürle kalkar, mektup çıkar.
+--           Duran zarf bu sayfanın ilk ya da son karesi; konuşma açılırken kareler sırayla,
+--           kapanırken tersine oynar.
+--   arrive  gelen zarf: eğik gelir, sallanır, konarken basılıp esner, mühürde parıltı. Zarf
+--           düşerken (StepAnimation) bir kez oynar, bitince "open" sayfasının ilk karesine
+--           geçilir (betik iki sayfadaki duran zarfı aynı yere hizalar).
+-- Mührün rengi sohbetin rengi: fısıltıda pembe, Battle.net fısıltısında camgöbeği (eski tek
+-- renkli ikon sohbet rengine boyanıyordu; renkli resim boyanamaz, o yüzden iki ayrı dosya).
+-- Kareler oyunun FlipBook animasyonuyla değil, zarfların zaten çalışan saatiyle elle
+-- değiştiriliyor (SetTexCoord): geri oynatma ve yarıda kesme aynı kodla, sahte oyunda sınanabilir.
+-- Sekme halindeki küçük ikon (12 birim) eski tek renkli simge: resim o boyda okunmuyor.
+local ART_COLUMNS, ART_ROWS, ART_FRAMES = 4, 2, 8
+local ART = {
+	WHISPER = { open = "LetterOpenW", arrive = "LetterArriveW" },
+	BN_WHISPER = { open = "LetterOpenB", arrive = "LetterArriveB" },
+}
+-- Kapalı zarfın kare içindeki yeri (sol, üst, sağ, alt; betiğin yazdırdığı oranlar). Karenin
+-- üst kısmı açılan kapağın yeri; rozet ve ışık zarfın gövdesine göre yerleşir.
+local ART_BODY = { 0.063, 0.292, 0.963, 0.908 }
+-- Kare hücrenin üstünden bu kadar taşar: kapalı zarf hücrenin üstüne yakın dursun, açılan
+-- kapak hücrenin dışına uzasın (ad satırıyla çakışmasın).
+local ICON_LIFT = 7
+-- Kapağın tam açılma süresi (yedi kare).
+local FLAP_TIME = 0.28
 local SCALE_MIN, SCALE_MAX, SCALE_STEP = 0.6, 1.8, 0.05
 -- Tık ile sürüklemeyi ayıran mesafe. Küçük olursa titreyen el tıkı sürüklemeye çevirir, büyük
 -- olursa sürükleme geç başlar; oyunun kendi sürükleme eşiği de bu civarda.
 local DRAG_THRESHOLD = 6
-local ARRIVE_TIME = 0.45
+-- Gelme animasyonu sekiz kare, yaklaşık 70 ms'lik karelerle üretildi.
+local ARRIVE_TIME = 0.6
 local ARRIVE_HEIGHT = 46
 local HOP_TIME = 0.3
 local HOP_HEIGHT = 8
@@ -423,6 +452,68 @@ local function TabWidth(letter)
 	return Clamp(8 + TAB_ICON + 4 + width + 9, TAB_MIN_W, TAB_MAX_W)
 end
 
+-- Sayfadaki bir karenin doku kesimi (kareler soldan sağa, üstten alta).
+local function FrameCoords(frame)
+	local column = (frame - 1) % ART_COLUMNS
+	local row = math.floor((frame - 1) / ART_COLUMNS)
+	return column / ART_COLUMNS, (column + 1) / ART_COLUMNS, row / ART_ROWS, (row + 1) / ART_ROWS
+end
+Letters.FrameCoords = FrameCoords
+
+local function ArtFile(kind, sheet)
+	return MEDIA .. (ART[kind] or ART.WHISPER)[sheet]
+end
+
+-- Zarfın resmini bir sayfanın bir karesine getirir.
+local function ShowArt(letter, sheet, frame)
+	local file = ArtFile(letter.conv and letter.conv.kind, sheet)
+	if letter.artFile ~= file then
+		letter.icon:SetTexture(file)
+		letter.artFile = file
+	end
+	letter.icon:SetTexCoord(FrameCoords(frame))
+	letter.artSheet, letter.artFrame = sheet, frame
+end
+
+-- Kapağı açık ya da kapalı hale getirir: instant ise hemen, değilse kareler sırayla oynar
+-- (StepFlap). Yarıda yön değişirse bulunduğu kareden döner.
+local function SetFlap(letter, open, instant)
+	local target = open and ART_FRAMES or 1
+	if instant or not letter.artFrame then
+		letter.flap = nil
+		ShowArt(letter, "open", target)
+		return
+	end
+	if letter.flap and letter.flap.to == target then
+		return
+	end
+	local from = letter.artSheet == "open" and letter.artFrame or 1
+	if from == target then
+		letter.flap = nil
+		ShowArt(letter, "open", target)
+		return
+	end
+	letter.flap = { from = from, to = target, t = 0 }
+	ShowArt(letter, "open", from)
+end
+
+local function StepFlap(letter, elapsed)
+	local flap = letter.flap
+	flap.t = flap.t + elapsed
+	local duration = FLAP_TIME * math.abs(flap.to - flap.from) / (ART_FRAMES - 1)
+	local p = duration > 0 and math.min(1, flap.t / duration) or 1
+	ShowArt(letter, "open", math.floor(flap.from + (flap.to - flap.from) * p + 0.5))
+	if p >= 1 then
+		letter.flap = nil
+	end
+end
+
+-- Rozetin yeri: kapalı zarfın sağ üst köşesi (karenin sağ üstü değil; ART_BODY).
+local BADGE_X = -((1 - ART_BODY[3]) * ICON_SIZE + 2)
+local BADGE_Y = -(ART_BODY[2] * ICON_SIZE + 1)
+-- Zarfın gövdesinin ortası karenin ortasından bu kadar aşağıda (ışık ve taşıma örneği için).
+local BODY_DROP = ((ART_BODY[2] + ART_BODY[4]) / 2 - 0.5) * ICON_SIZE
+
 -- Zarfın iki görünüşü aynı çerçevede: zarf hali (ikon, altında ad) ve sekme hali (hap).
 local function SetSkin(letter, tab)
 	letter.tabSkin = tab
@@ -442,7 +533,7 @@ local function SetSkin(letter, tab)
 		letter.badge:SetPoint("CENTER", letter, "TOPRIGHT", -2, -1)
 	else
 		letter.badge:SetSize(16, 16)
-		letter.badge:SetPoint("CENTER", letter.icon, "TOPRIGHT", -3, -6)
+		letter.badge:SetPoint("CENTER", letter.icon, "TOPRIGHT", BADGE_X, BADGE_Y)
 	end
 end
 
@@ -455,6 +546,9 @@ local function PaintLetter(letter)
 	local unread = conv.unread or 0
 	local open = info.window ~= nil
 	local tab = conv.tab == true
+	-- Zarf başka bir konuşmaya geçtiyse ya da görünüşü değiştiyse resim animasyonsuz kurulur.
+	local fresh = letter.artConv ~= conv or letter.tabSkin ~= tab
+	letter.artConv = conv
 	if letter.tabSkin ~= tab then
 		SetSkin(letter, tab)
 	end
@@ -467,8 +561,17 @@ local function PaintLetter(letter)
 	else
 		local r, g, b = ChatColor(conv.kind)
 		letter:SetSize(CELL_W, CELL_H)
-		letter.icon:SetTexture(MEDIA .. (open and "IconLetterOpen" or "IconLetter"))
-		letter.icon:SetVertexColor(r, g, b, (unread > 0 or open) and 1 or 0.82)
+		-- Resim: geliş sürerken gelme sayfası (kareleri StepAnimation ilerletir), yoksa kapak.
+		if letter.anim and letter.anim.kind == "arrive" then
+			letter.flap = nil
+			if letter.artSheet ~= "arrive" then
+				ShowArt(letter, "arrive", 1)
+			end
+		else
+			SetFlap(letter, open, fresh)
+		end
+		-- Resim renkli, boyanmaz; okunmuş ve kapalı zarf biraz soluk durur.
+		letter.icon:SetVertexColor(1, 1, 1, (unread > 0 or open) and 1 or 0.86)
 		letter.glow:SetVertexColor(r, g, b)
 		if unread <= 0 then
 			letter.glow:SetAlpha(0)
@@ -500,14 +603,15 @@ local function CreateLetter()
 	-- Okunmamış mesaj varken ikonun arkasında nabız gibi atan yumuşak ışık.
 	letter.glow = letter:CreateTexture(nil, "BACKGROUND")
 	letter.glow:SetTexture(MEDIA .. "CapsuleFill")
-	letter.glow:SetSize(ICON_SIZE + 14, ICON_SIZE + 14)
-	letter.glow:SetPoint("TOP", letter, "TOP", 0, 7)
+	letter.glow:SetSize(ICON_SIZE + 10, ICON_SIZE + 10)
 	letter.glow:SetAlpha(0)
 
 	letter.icon = letter:CreateTexture(nil, "ARTWORK")
-	letter.icon:SetTexture(MEDIA .. "IconLetter")
 	letter.icon:SetSize(ICON_SIZE, ICON_SIZE)
-	letter.icon:SetPoint("TOP", letter, "TOP", 0, 0)
+	letter.icon:SetPoint("TOP", letter, "TOP", 0, ICON_LIFT)
+	letter.icon:SetTexture(ArtFile("WHISPER", "open"))
+	letter.icon:SetTexCoord(FrameCoords(1))
+	letter.glow:SetPoint("CENTER", letter.icon, "CENTER", 0, -BODY_DROP)
 
 	letter.name = letter:CreateFontString(nil, "OVERLAY")
 	letter.name:SetFont(FontFile(), 10, "")
@@ -524,7 +628,7 @@ local function CreateLetter()
 	letter.badge = letter:CreateTexture(nil, "ARTWORK", nil, 2)
 	letter.badge:SetTexture(MEDIA .. "CapsuleFill")
 	letter.badge:SetSize(16, 16)
-	letter.badge:SetPoint("CENTER", letter.icon, "TOPRIGHT", -3, -6)
+	letter.badge:SetPoint("CENTER", letter.icon, "TOPRIGHT", BADGE_X, BADGE_Y)
 	letter.badge:SetVertexColor(BADGE_COLOR[1], BADGE_COLOR[2], BADGE_COLOR[3], 1)
 	letter.badgeText = letter:CreateFontString(nil, "OVERLAY")
 	letter.badgeText:SetFont(FontFile(), 9, "")
@@ -570,6 +674,7 @@ local function AcquireLetter(conv)
 	local letter = table.remove(letterPool) or CreateLetter()
 	letter.conv = conv
 	letter.anim = nil
+	letter.flap = nil
 	letter.lift = 0
 	letter.baseX, letter.baseY = SlotXY(1)
 	letter:SetFrameStrata("MEDIUM")
@@ -601,6 +706,8 @@ local function ReleaseLetter(conv)
 	letter:Hide()
 	letter.conv = nil
 	letter.anim = nil
+	letter.flap = nil
+	letter.artConv = nil
 	info.letter = nil
 	table.insert(letterPool, letter)
 end
@@ -1421,9 +1528,10 @@ local function Ghost()
 	ns.LayoutBox(ghost.border, ghost, 8)
 	ns.SetPiecesColor(ghost.fill, FILL_COLOR[1], FILL_COLOR[2], FILL_COLOR[3], 0.75)
 	ghost.icon = ghost:CreateTexture(nil, "ARTWORK")
-	ghost.icon:SetTexture(MEDIA .. "IconLetter")
+	ghost.icon:SetTexture(ArtFile("WHISPER", "open"))
+	ghost.icon:SetTexCoord(FrameCoords(1))
 	ghost.icon:SetSize(ICON_SIZE, ICON_SIZE)
-	ghost.icon:SetPoint("CENTER", ghost, "CENTER", 0, 0)
+	ghost.icon:SetPoint("CENTER", ghost, "CENTER", 0, BODY_DROP)
 	ghost.hint = ghost:CreateFontString(nil, "OVERLAY")
 	ghost.hint:SetFont(FontFile(), 11, "")
 	ghost.hint:SetShadowColor(0, 0, 0, 1)
@@ -1459,7 +1567,8 @@ function PlaceGhost()
 	local scale = Scale()
 	local x, y = SlotXY(1)
 	local r, g, b = ChatColor("WHISPER")
-	ghost.icon:SetVertexColor(r, g, b, 1)
+	-- Zarfın resmi renkli, boyanmaz; kutunun kenarı fısıltı renginde.
+	ghost.icon:SetVertexColor(1, 1, 1, 1)
 	ns.SetPiecesColor(ghost.border, r, g, b, 0.8)
 	ghost:SetScale(scale)
 	ghost:ClearAllPoints()
@@ -1614,10 +1723,17 @@ local function StepAnimation(letter, elapsed)
 		local p = math.min(1, anim.t / ARRIVE_TIME)
 		letter.lift = (1 - EaseOutBack(p)) * ARRIVE_HEIGHT * Scale()
 		letter:SetAlpha(math.min(1, p / 0.4))
+		-- Gelme sayfasının kareleri düşüşle birlikte bir kez oynar (zarf halinde).
+		if not letter.tabSkin and p < 1 then
+			ShowArt(letter, "arrive", math.min(ART_FRAMES, math.floor(p * ART_FRAMES) + 1))
+		end
 		if p >= 1 then
 			letter.anim = nil
 			letter.lift = 0
 			letter:SetAlpha(1)
+			if not letter.tabSkin then
+				SetFlap(letter, false, true)
+			end
 		end
 	else
 		local p = math.min(1, anim.t / HOP_TIME)
@@ -1729,6 +1845,9 @@ driver:SetScript("OnUpdate", function(_, elapsed)
 		if letter then
 			if letter.anim then
 				StepAnimation(letter, elapsed)
+			end
+			if letter.flap then
+				StepFlap(letter, elapsed)
 			end
 			local conv = letter.conv
 			if conv and (conv.unread or 0) > 0 then

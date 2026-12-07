@@ -10,6 +10,7 @@
 
 ### Whisper letters (optional, off by default)
 - Turn it on under Options, AddOns, Master ClearChat, Whisper letters. Every whisper and Battle.net whisper conversation then becomes a small envelope that drops in above the chat, one per person, with the sender's name and an unread count
+- The envelope is a small hand-painted letter with a wax seal: pink for whispers, teal for Battle.net whispers, like the chat colors. It tumbles in and settles when it arrives, and its flap opens and closes with the conversation
 - Click an envelope to open the conversation in a small window with its own reply box. Click it again to fold it back into the envelope
 - Drag an envelope anywhere on the screen and it stays there. Holding the mouse button never opens it; only a click does. Drop it next to the row to put it back
 - Drop an envelope on the chat to dock it as a tab at the end of the tab row. A docked conversation opens in place of the chat and closes when you pick another tab. Drag the tab off the chat to get the envelope back

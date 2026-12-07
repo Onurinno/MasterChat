@@ -154,6 +154,7 @@ Step("gelen fısıltı: kişi başına bir zarf, düşerek gelir, okunmamış sa
 	Eq(y, 264 + 46, "geliş: yukarıdan başlar")
 	Mock.Update(0.25)
 	Mock.Update(0.25)
+	Mock.Update(0.25)
 	Eq(letter:GetAlpha(), 1, "geliş bitti")
 	_, _, _, x, y = letter:GetPoint(1)
 	Eq(y, 264, "geliş: yerine oturdu")
@@ -191,7 +192,13 @@ Step("basılı tutmak açmaz; bırakış açar, ikinci tık kapatır", function(
 	_, window = Letters.Frames(ayla)
 	assert(window and window:IsShown(), "bırakınca pencere açılmadı")
 	Eq(ayla.unread, 0, "açılınca okunmuş")
-	Eq(letter.icon:GetTexture():find("IconLetterOpen", 1, true) ~= nil, true, "açık zarf ikonu")
+	-- Zarfın resmi: kapak kareleri sırayla oynar, sonunda açık zarf (sayfanın son karesi).
+	assert(letter.icon:GetTexture():find("LetterOpenW", 1, true), "fısıltıda pembe mühürlü sayfa: " .. tostring(letter.icon:GetTexture()))
+	assert(letter.flap and letter.artSheet == "open" and letter.artFrame < 8, "kapak açılmaya başladı")
+	for _ = 1, 6 do Mock.Update(0.1) end
+	Eq(letter.flap, nil, "kapak animasyonu bitti")
+	Eq(letter.artFrame, 8, "açık zarf")
+	Eq(table.concat({ letter.icon:GetTexCoord() }, " "), "0.75 1.0 0.5 1.0", "son karenin kesimi")
 	-- Açıkken gelen mesaj okunmamış sayılmaz.
 	Whisper("CHAT_MSG_WHISPER", "geldim", "Ayla-Deneme", "Player-1-AYLA")
 	Eq(ayla.unread, 0, "açıkken okunmamış artmaz")
@@ -431,6 +438,58 @@ Step("sınır: on ikiden fazla konuşmada en eski gider; zarflar sola dizilir, d
 	for index = #Convs(), 1, -1 do
 		Letters.Remove(Convs()[index])
 	end
+end)
+
+Step("zarfın resmi: gelirken gelme kareleri, sonra kapalı zarf; kapak açılır ve geri kapanır; Battle.net camgöbeği", function()
+	Eq(table.concat({ Letters.FrameCoords(1) }, " "), "0.0 0.25 0.0 0.5", "ilk kare sol üst")
+	Eq(table.concat({ Letters.FrameCoords(5) }, " "), "0.0 0.25 0.5 1.0", "beşinci kare ikinci satır")
+	-- Yeni konuşma: zarf düşerken gelme sayfasının kareleri ilerler.
+	Whisper("CHAT_MSG_WHISPER", "resim", "Resimci-Deneme", "Player-1-RESIM")
+	local conv
+	for _, entry in ipairs(Convs()) do
+		if entry.key == "W:resimci" then
+			conv = entry
+		end
+	end
+	assert(conv, "konuşma açıldı")
+	local letter = Letters.Frames(conv)
+	assert(letter.anim and letter.anim.kind == "arrive", "geliş animasyonu")
+	assert(letter.icon:GetTexture():find("LetterArriveW", 1, true) and letter.artFrame == 1, "gelme sayfası, ilk kare")
+	Mock.Update(0.3)
+	assert(letter.artSheet == "arrive" and letter.artFrame > 1 and letter.artFrame <= 8, "kareler ilerliyor: " .. tostring(letter.artFrame))
+	for _ = 1, 5 do Mock.Update(0.1) end
+	Eq(letter.anim, nil, "geliş bitti")
+	assert(letter.icon:GetTexture():find("LetterOpenW", 1, true), "duran zarf açılma sayfasında")
+	Eq(letter.artFrame, 1, "kapalı zarf")
+	Eq(({ letter.icon:GetVertexColor() })[1], 1, "resim boyanmaz")
+	-- Aç: kareler ileri; yarıda kapat: bulunduğu kareden geri döner.
+	Click(letter)
+	Mock.Update(0.12)
+	local mid = letter.artFrame
+	assert(mid > 1 and mid < 8 and letter.flap, "kapak yarıda: " .. tostring(mid))
+	Click(letter)
+	Eq(letter.flap.to, 1, "yön değişti")
+	Eq(letter.flap.from, mid, "bulunduğu kareden")
+	for _ = 1, 5 do Mock.Update(0.1) end
+	Eq(letter.artFrame, 1, "kapalı zarfa döndü")
+	Eq(letter.flap, nil, "animasyon bitti")
+	-- Geliş sürerken açılırsa zarf yerine oturur ve kapak ilk kareden açılır.
+	Letters.Remove(conv)
+	Whisper("CHAT_MSG_BN_WHISPER", "selam", "|Kq7|k", "", 7)
+	local bnet
+	for _, entry in ipairs(Convs()) do
+		if entry.kind == "BN_WHISPER" then
+			bnet = entry
+		end
+	end
+	local bnLetter = Letters.Frames(bnet)
+	assert(bnLetter.icon:GetTexture():find("LetterArriveB", 1, true), "Battle.net'te camgöbeği mühürlü gelme sayfası")
+	Click(bnLetter)
+	Eq(bnLetter.anim, nil, "açılınca geliş kesilir")
+	assert(bnLetter.icon:GetTexture():find("LetterOpenB", 1, true) and bnLetter.flap and bnLetter.flap.from == 1, "kapak ilk kareden açılır")
+	for _ = 1, 5 do Mock.Update(0.1) end
+	Eq(bnLetter.artFrame, 8, "açık zarf")
+	Letters.Remove(bnet)
 end)
 
 Step("tuşla açma: okunmamış en yeni zarf açılır, ikinci basış kapatır", function()
