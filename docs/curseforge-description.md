@@ -59,7 +59,7 @@ Master ClearChat does not replace your chat. It restyles Blizzard's own chat win
 - **Messages big on the screen**: incoming whispers and Battle.net whispers also show in large text in the middle of the screen, sender in class color, and fade out after a few seconds. Party, raid and instance chat can be added in the settings. Time on screen, text size and position are adjustable, with a Preview button
 
 ## Usage
-- `/mcc` or `/masterclearchat` opens the settings (also under Options, AddOns, Master ClearChat)
+- `/mcc` or `/masterclearchat` opens the settings (also under Options, AddOns, Master ClearChat). With another Master add-on installed they live in the shared Master Forever settings window, which works with the controller too
 - `/mcc hide` hides or shows the chat
 - `/mcc group` creates, edits or deletes chat groups
 - `/mcc menu` opens the quick menu

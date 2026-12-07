@@ -273,3 +273,16 @@ function ns:CreateSettings()
 	Settings.RegisterAddOnCategory(category)
 	ns.settingsCategory = category
 end
+
+-- Intent: Master Forever ailesi yüklüyken ayarlar ailenin ortak penceresinde (Family.lua).
+-- Oyunun Ayarlar > AddOns listesinde Master ClearChat'i eski yerinde arayan oyuncu boş
+-- dönmesin diye burada tek satırlık bir yönlendirme kalıyor. Düğme yok: oyunun paneli açıkken
+-- üstüne kendi penceremizi açmıyoruz (kumanda arayüzünde iki pencere aynı tuşları isterdi) ve
+-- oyunun panelini eklenti kodundan kapatmıyoruz (QuickPanel.lua'daki gerekçe).
+function ns:CreateSettingsPointer()
+	category = Settings.RegisterVerticalLayoutCategory(ns.DISPLAY_NAME)
+	AddHeader(L.SETTINGS_MOVED)
+	Settings.RegisterAddOnCategory(category)
+	ns.settingsCategory = category
+	ns.settingsPointer = true
+end

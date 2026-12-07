@@ -42,40 +42,64 @@ if (fs.existsSync(luaparsePath)) {
   }
 }
 
-// 2. Mektup modülü sahte oyunda. Sadece gereken dosyalar yüklenir (TOC sırasıyla); ayar paneli
-// ve öbür modüller oyunun ayar ve sohbet şablonlarına dayandığı için burada yok.
-const FILES = ["Locales.lua", "Core.lua", "Controller.lua", "Letters.lua"];
+// 2. Eklenti sahte oyunda, iki senaryo. Sadece gereken dosyalar yüklenir (TOC sırasıyla); oyunun
+// ayar paneli (Settings.lua) ve öbür modüller oyunun ayar ve sohbet şablonlarına dayandığı için
+// burada yok.
+//   a) Aile yok: fısıltı mektupları ve ayarların oyunun panelinde kalması (smoke.lua).
+//   b) Aile var: Master Forever'ın GERÇEK ortak çekirdeği (kardeş depodaki MasterCore klasörü)
+//      sahte bir aile eklentisinin içinde yüklenir; Master ClearChat'in sayfaları ortak ayar
+//      penceresine girer (smoke-family.lua). Çekirdeğin sözleşmesi değişirse burada görülür.
+const FILES = ["Locales.lua", "Core.lua", "Controller.lua", "Letters.lua", "FamilyLocales.lua", "Family.lua"];
 
-const L = lauxlib.luaL_newstate();
-lualib.luaL_openlibs(L);
+// Çekirdeğin dosyaları, MasterCore.xml'deki sırayla.
+const CORE_DIR = need(path.join(SIBLING, "MasterCore"), "Ortak çekirdek (MasterCore)");
+const CORE_FILES = [...fs.readFileSync(path.join(CORE_DIR, "MasterCore.xml"), "utf8")
+  .replace(/<!--[\s\S]*?-->/g, "")
+  .matchAll(/<Script\s+file="([^"]+)"/g)].map((match) => match[1]);
 
-function pushList(name, values) {
-  lua.lua_createtable(L, values.length, 0);
-  values.forEach((value, index) => {
-    lua.lua_pushstring(L, to_luastring(value));
-    lua.lua_rawseti(L, -2, index + 1);
-  });
-  lua.lua_setglobal(L, to_luastring(name));
+function scenario(scripts, lists) {
+  const L = lauxlib.luaL_newstate();
+  lualib.luaL_openlibs(L);
+  for (const [name, values] of Object.entries(lists)) {
+    lua.lua_createtable(L, values.length, 0);
+    values.forEach((value, index) => {
+      lua.lua_pushstring(L, to_luastring(value));
+      lua.lua_rawseti(L, -2, index + 1);
+    });
+    lua.lua_setglobal(L, to_luastring(name));
+  }
+  for (const [file, label] of scripts) {
+    const source = fs.readFileSync(file, "utf8");
+    let error = null;
+    if (lauxlib.luaL_loadbuffer(L, to_luastring(source), null, to_luastring("@" + label)) !== lua.LUA_OK) {
+      error = to_jsstring(lua.lua_tostring(L, -1));
+    } else if (lua.lua_pcall(L, 0, 0, 0) !== lua.LUA_OK) {
+      error = to_jsstring(lua.lua_tostring(L, -1));
+    }
+    if (error) {
+      console.error("DUMAN TESTİ BAŞARISIZ: " + error);
+      process.exit(1);
+    }
+  }
 }
 
-function run(file, label) {
-  const source = fs.readFileSync(file, "utf8");
-  if (lauxlib.luaL_loadbuffer(L, to_luastring(source), null, to_luastring("@" + label)) !== lua.LUA_OK) {
-    return to_jsstring(lua.lua_tostring(L, -1));
-  }
-  if (lua.lua_pcall(L, 0, 0, 0) !== lua.LUA_OK) {
-    return to_jsstring(lua.lua_tostring(L, -1));
-  }
-  return null;
-}
+const addon = {
+  ADDON_FILES: FILES,
+  ADDON_SOURCES: FILES.map((file) => fs.readFileSync(path.join(ROOT, file), "utf8")),
+};
+const here = (name) => [path.join(__dirname, name), name];
 
-pushList("ADDON_FILES", FILES);
-pushList("ADDON_SOURCES", FILES.map((file) => fs.readFileSync(path.join(ROOT, file), "utf8")));
-for (const [file, label] of [[MOCK, "wowmock.lua"], [path.join(__dirname, "smoke.lua"), "smoke.lua"]]) {
-  const error = run(file, label);
-  if (error) {
-    console.error("DUMAN TESTİ BAŞARISIZ: " + error);
-    process.exit(1);
-  }
-}
+console.log("-- aile yok");
+scenario([[MOCK, "wowmock.lua"], here("smoke-mocks.lua"), here("smoke.lua")], addon);
+console.log("-- aile var (gerçek ortak çekirdek)");
+// Çekirdeğin kendi testlerinde kullandığı ek sahte oyun parçaları (mini harita, sınıf, çanta...):
+// çekirdeğin giriş işleri onlara dayanıyor.
+const CORE_MOCK_DIR = need(path.join(SIBLING, "tools", "smoke", "mocks"), "Çekirdeğin sahte oyun parçaları");
+const coreMocks = fs.readdirSync(CORE_MOCK_DIR).filter((file) => file.endsWith(".lua")).sort()
+  .map((file) => [path.join(CORE_MOCK_DIR, file), "mocks/" + file]);
+scenario([[MOCK, "wowmock.lua"], ...coreMocks, here("smoke-mocks.lua"), here("smoke-family.lua")], {
+  ...addon,
+  CORE_FILES,
+  CORE_SOURCES: CORE_FILES.map((file) => fs.readFileSync(path.join(CORE_DIR, file.split("\\").join(path.sep)), "utf8")),
+});
 console.log("DUMAN TESTİ GEÇTİ");

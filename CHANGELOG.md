@@ -2,6 +2,12 @@
 
 ## 1.2.0
 
+### Settings in the Master Forever window
+- With another Master add-on installed (Master Controller, Master Bars, Master Skins and the rest), Master ClearChat's settings now live in their shared **Master Forever** settings window, under their own Master ClearChat heading: Tabs, Chat window, Controller and Whisper letters
+- That window works with the controller too, so in controller mode the settings finally open with `/mcc`, from the + button menu and from the Master ClearChat menu, instead of only through the game's Options
+- The pages follow the Master add-ons' language choice (English or Turkish) and their search box
+- Options, AddOns, Master ClearChat then only points to the new place. Without another Master add-on (and on retail) nothing changes: the settings stay in the game's own panel
+
 ### Whisper letters (optional, off by default)
 - Turn it on under Options, AddOns, Master ClearChat, Whisper letters. Every whisper and Battle.net whisper conversation then becomes a small envelope that drops in above the chat, one per person, with the sender's name and an unread count
 - Click an envelope to open the conversation in a small window with its own reply box. Click it again to fold it back into the envelope

@@ -19,6 +19,9 @@ L.COMBAT_LOG_UNDOCKED = "The Combat Log tab can only be hidden while it is docke
 L.COMBAT_LOG_HIDDEN = "The Combat Log tab is hidden. Type /mcc combatlog again to bring it back."
 L.COMBAT_LOG_SHOWN = "The Combat Log tab is visible again."
 L.OPEN_SETTINGS = "Open Master ClearChat settings"
+-- Master Forever ailesi yüklüyken ayarlar ailenin ortak penceresinde (Family.lua); oyunun
+-- panelinde bu satır kalıyor.
+L.SETTINGS_MOVED = "Moved to the Master Forever settings: type /mcc"
 
 -- + butonu
 L.NEW_WINDOW_TOOLTIP_TITLE = "Chat windows"
@@ -105,6 +108,7 @@ L.SHOW_CHAT = "Show chat"
 
 -- Kumanda (gamepad) modu
 L.QUICK_PANEL_HINT = "More options: game menu, Options, AddOns, Master ClearChat. In gamepad mode Master ClearChat opens this panel instead of the game's menus, so the gamepad keeps working."
+L.QUICK_PANEL_HINT_FAMILY = "In gamepad mode Master ClearChat opens this panel instead of the game's menus, so the gamepad keeps working."
 L.GROUP_EDIT_NAMED = "Edit group: %s"
 L.SETTINGS_GAMEPAD_HINT = "In gamepad mode, open the Master ClearChat settings from the game menu: Options, AddOns, Master ClearChat. Right-click the + button for quick options."
 

@@ -30,4 +30,6 @@ QuickPanel.lua
 Timestamps.lua
 ScreenMessages.lua
 Letters.lua
+FamilyLocales.lua
+Family.lua
 Settings.lua

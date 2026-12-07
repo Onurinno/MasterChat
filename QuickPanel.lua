@@ -140,6 +140,16 @@ local function Layout()
 		end
 	end
 
+	-- Intent: Master Forever ailesi yüklüyken ayarlar ailenin ortak penceresinde; o pencere
+	-- kumandayla kullanılıyor ve oyunun paneli değil, bu yüzden buradan açılabiliyor
+	-- (aile yokken kumandacıya sadece panelin yolu söylenebiliyordu).
+	local family = ns.Family.IsRegistered()
+	if family then
+		table.insert(actions, { L.OPEN_SETTINGS, function()
+			ns.OpenSettings()
+		end })
+	end
+
 	for index, action in ipairs(actions) do
 		local button = GetButton(index)
 		button:ClearAllPoints()
@@ -186,7 +196,7 @@ local function Layout()
 		panel.tip:Hide()
 	end
 
-	local hint = L.QUICK_PANEL_HINT
+	local hint = family and L.QUICK_PANEL_HINT_FAMILY or L.QUICK_PANEL_HINT
 	if ns.IsPadNavigationOn() then
 		hint = L.PAD_HINT .. "\n" .. hint
 	end

@@ -447,8 +447,24 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1)
 		end
 		self:UnregisterEvent("ADDON_LOADED")
 		InitDB()
-		ns:CreateSettings()
+		-- Intent: Master Forever ailesi yüklenecekse ayarlar ailenin ortak penceresinde durur
+		-- (Family.lua) ve oyunun paneline sadece bir yönlendirme konur. Ailenin gerçekten gelip
+		-- gelmediği girişte belli olduğu için o durumda panel girişte kurulur. Aile yoksa
+		-- (retail dahil) panel eskisi gibi hemen, tam kurulur.
+		if ns.Family.Expected() then
+			ns.settingsDeferred = true
+		else
+			ns:CreateSettings()
+		end
 	elseif event == "PLAYER_LOGIN" then
+		if ns.settingsDeferred then
+			ns.settingsDeferred = nil
+			if ns.Family.IsRegistered() then
+				ns:CreateSettingsPointer()
+			else
+				ns:CreateSettings()
+			end
+		end
 		OnLogin()
 		if ns.active then
 			self:RegisterEvent("UPDATE_CHAT_WINDOWS")
@@ -460,6 +476,11 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1)
 end)
 
 function ns.OpenSettings()
+	-- Master Forever ailesi yüklüyse ayarlar ailenin ortak penceresinde (Family.lua). O pencere
+	-- ailenin kendi penceresi, kumandayla da kullanılıyor; oyunun paneli açılmıyor.
+	if ns.Family.Open() then
+		return
+	end
 	-- Kumanda modunda ayar paneli eklenti kodundan açılmıyor (neden: QuickPanel.lua); oyuncuya
 	-- panelin yolunu söylüyoruz, paneli kendisi Blizzard'ın menüsünden açıyor.
 	if ns.IsGamepadUI() then
@@ -507,6 +528,9 @@ SlashCmdList.MASTERCHAT = function(message)
 		-- Master ClearChat'in kendi hızlı paneli; kumandayla da kullanılıyor (QuickPanel.lua).
 		MasterClearChat.ToggleMenu()
 	else
-		ns.OpenSettings()
+		-- Aile yüklüyken komut ailenin öteki komutları gibi: bölüm açıksa kapatır.
+		if not ns.Family.Toggle() then
+			ns.OpenSettings()
+		end
 	end
 end
