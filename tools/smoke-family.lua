@@ -433,6 +433,45 @@ Step("mektup düğmeleri pencereyi kapatır: taşıma ailenin düzenleme kipini 
 	ns:ApplyAll()
 end)
 
+Step("takımlar mektupları kipin dışında taşır: kutu kancası ve çekirdeğin MoveTo'su (gerçek çekirdek)", function()
+	local edit = MasterCore.EditMode
+	-- Eski çekirdekte (MCC_CORE_DIR ile sınanan) MoveTo / PartRect yok: kanca okunmaz, iş yok.
+	if type(edit.MoveTo) ~= "function" or type(edit.PartRect) ~= "function" then
+		return
+	end
+	ns.db.whisperLetters = true
+	ns:ApplyAll()
+	assert(not edit.IsActive(), "düzenleme kipi kapalı olmalı")
+	-- Sahte çerçeve ölçeği saklamıyor (GetEffectiveScale hep 1): örnek zarfta saklansın, çünkü
+	-- çekirdek taşırken birimi çerçevenin efektif ölçeğinden okuyor (sınanan şey bu).
+	local ghost
+	for _, spec in ipairs(edit.Movables()) do
+		if spec.id == "masterchat_letters" then
+			ghost = spec.frame()
+		end
+	end
+	assert(ghost, "mektup parçası kayıtlı değil")
+	rawset(ghost, "SetScale", function(self, value) self.__scale = value end)
+	rawset(ghost, "GetScale", function(self) return self.__scale or 1 end)
+	rawset(ghost, "GetEffectiveScale", function(self) return self.__scale or 1 end)
+	local left, bottom, right, top = edit.PartRect("masterchat_letters")
+	assert(left and right > left and top > bottom, "kipin dışında kutu yok")
+	-- Sağ alt köşe istenen noktaya gider; boy 1 değilken de (birim uyuşmazlığı burada çıkar).
+	for _, scale in ipairs({ 1, 1.5, 0.8 }) do
+		ns.Letters.SetScale(scale)
+		assert(edit.MoveTo("masterchat_letters", "BOTTOMRIGHT", 300, 400), "taşınmadı (boy " .. scale .. ")")
+		left, bottom, right, top = edit.PartRect("masterchat_letters")
+		assert(math.abs(right - 300) <= scale and math.abs(bottom - 400) <= scale,
+			("boy %s: köşe %.2f, %.2f (300, 400 beklenir)"):format(scale, right, bottom))
+		assert(math.abs((right - left) - 48 * scale) < 1e-6, "kutunun eni: " .. (right - left))
+	end
+	ns.Letters.ResetPlace()
+	ns.db.whisperLetters = nil
+	ns:ApplyAll()
+	Eq(edit.PartRect("masterchat_letters"), nil, "özellik kapalıyken kutu yok")
+	assert(not edit.MoveTo("masterchat_letters", "BOTTOMRIGHT", 300, 400), "kapalı parça taşınmaz")
+end)
+
 Step("kumanda arayüzündeki hızlı panel: aile yüklüyken ayarlar düğmesi olabilir (kayıt bilgisi)", function()
 	assert(Family.IsRegistered() and Family.Open(), "panelin sorduğu iki cevap")
 	Family.Close()

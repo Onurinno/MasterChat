@@ -1521,6 +1521,10 @@ local function Ghost()
 	end
 	ghost = CreateFrame("Frame", nil, UIParent)
 	ghost:SetSize(CELL_W, CELL_H)
+	-- Ölçeği yaratılırken de kayıtlı boyda (aşağıda PlaceGhost ve kutu kancasının notu).
+	if ns.db then
+		ghost:SetScale(Scale())
+	end
 	ghost:SetFrameStrata("HIGH")
 	ghost.fill = ns.CreateBox(ghost, MEDIA .. "TabFill", "BACKGROUND", 1)
 	ghost.border = ns.CreateBox(ghost, MEDIA .. "TabBorder", "BORDER", 1)
@@ -1561,10 +1565,19 @@ local function Ghost()
 end
 
 function PlaceGhost()
-	if not (ghost and ghost:IsShown()) then
+	if not ghost then
 		return
 	end
+	-- Intent: örnek zarfın ölçeği gizliyken de kayıtlı boyda dursun. Ailenin çekirdeği bir
+	-- parçayı taşırken farkı "çerçevenin kendi biriminde" verir ve o birimi çerçevenin efektif
+	-- ölçeğinden okur (MasterCore UI/EditMode.lua MoveTo, ratio); Nudge de dx'i Scale() ile
+	-- çarpıyor. Ölçek sadece çerçeve görünürken yazılırsa, kipin dışındaki taşımada (takımlar)
+	-- ikisi ayrı birimde kalır ve mektuplar boyu 1 değilken yanlış yere gider.
 	local scale = Scale()
+	ghost:SetScale(scale)
+	if not ghost:IsShown() then
+		return
+	end
 	local x, y = SlotXY(1)
 	local r, g, b = ChatColor("WHISPER")
 	-- Zarfın resmi renkli, boyanmaz; kutunun kenarı fısıltı renginde.
@@ -1659,6 +1672,24 @@ local function RegisterWithFamily()
 			Letters.ShowGhost(false, "family")
 		end,
 		frame = Ghost,
+		-- Intent (2026-12-08, oyuncu: "Evet, ekle"): parçanın kutusu, UIParent biriminde (sol,
+		-- alt, sağ, üst): sıranın ilk yeri, yani örnek zarfın durduğu hücre. Çerçevemiz sadece
+		-- düzenleme kipinde görünüyor; çekirdek kutusu olmayan parçayı ne taşır ne de başka
+		-- parçaya çapa yapar (UI/EditMode.lua "PARÇANIN KUTUSU"). Master Forever'ın takımları
+		-- (ör. Sol panel: mektuplar panelin üstüne) mektupları kipin dışında da yerine
+		-- koyabilsin diye kutuyu kayıttan veriyoruz. Özellik kapalıyken nil: parça yer tutmaz.
+		-- Alternatif örnek zarfı hep görünür tutmaktı: ekranda boş bir zarf dururdu.
+		-- Eski çekirdek bu alanı okumaz, zararı yok.
+		rect = function()
+			if not IsWanted() then
+				return nil
+			end
+			local x, y = AnchorXY()
+			local scale = Scale()
+			-- Çekirdek ölçeği kancadan hemen sonra çerçeveden okur: o an güncel olsun.
+			Ghost():SetScale(scale)
+			return x - CELL_W * scale, y, x, y + CELL_H * scale
+		end,
 		nudge = Letters.Nudge,
 		scale = Letters.ScaleBy,
 		-- Boy değişince sabit kalan köşe bizim çapamız (sağ alt); çekirdek köşe tutmasın.

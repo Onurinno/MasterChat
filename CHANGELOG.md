@@ -1,5 +1,9 @@
 # Master ClearChat
 
+## 1.2.1
+
+- Master Forever layouts can now place the whisper letters: a layout that keeps a spot for them (for example above its Master Class panel) moves them there when you apply it, and they return to where you had them when you go back. Before, they only moved while edit mode was open.
+
 ## 1.2.0
 
 ### Settings in the Master Forever window
